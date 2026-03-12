@@ -1,7 +1,7 @@
 ﻿using Declaration.Application.DTOs.Declarations;
 using Declaration.Application.DTOs.Declarations.ManualInputs;
 
-namespace Declaration.Application.Interfaces.Services
+namespace Declaration.Application.Interfaces.Services.Tax
 {
     public interface ITaxDeclarationService
     {
@@ -65,6 +65,9 @@ namespace Declaration.Application.Interfaces.Services
         // Submission
         // Validates all required sections are filled, status -> Submitted
         Task<DeclarationDetailResponse> SubmitAsync(
+            int declarationId, CancellationToken ct = default);
+
+        Task<DeclarationDetailResponse> PreFillFromBankDataAsync(
             int declarationId, CancellationToken ct = default);
     }
 }

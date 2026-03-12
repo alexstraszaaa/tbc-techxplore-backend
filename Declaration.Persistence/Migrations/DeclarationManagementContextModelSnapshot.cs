@@ -205,6 +205,9 @@ namespace Declaration.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("TaxStatus")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.ToTable("Companies");
@@ -612,6 +615,12 @@ namespace Declaration.Persistence.Migrations
                     b.Property<decimal>("ExemptDistributions")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("GrossTaxLiability")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("NetTaxableAmount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("RecoveredFromAuditCorrection")
                         .HasColumnType("decimal(18,2)");
 
@@ -624,10 +633,22 @@ namespace Declaration.Persistence.Migrations
                     b.Property<decimal>("RecoveredFromSecurityOrClaimSale")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("TaxAfterCredits")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("TaxDeclarationId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("TaxDue")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("TaxRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TaxRefund")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalTaxReduction")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("TotalTaxableBase")

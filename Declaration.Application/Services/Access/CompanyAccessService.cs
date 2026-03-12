@@ -1,6 +1,6 @@
 ﻿using Declaration.Application.Interfaces.Access;
 using Declaration.Application.Interfaces.Repositories;
-using Declaration.Application.Interfaces.Services;
+using Declaration.Application.Interfaces.Services.Company;
 using System;
 using System.Collections.Generic;
 using System.Linq;

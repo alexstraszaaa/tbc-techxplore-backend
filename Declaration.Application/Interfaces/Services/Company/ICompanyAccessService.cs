@@ -1,4 +1,4 @@
-﻿namespace Declaration.Application.Interfaces.Services
+﻿namespace Declaration.Application.Interfaces.Services.Company
 {
     public interface ICompanyAccessService
     {

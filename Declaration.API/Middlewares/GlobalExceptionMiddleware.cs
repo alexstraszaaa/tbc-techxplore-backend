@@ -52,9 +52,21 @@ namespace Declaration.API.Middlewares
                     response.Message = uex.Message;
                     break;
 
+                case ConflictException uex:
+                    status = StatusCodes.Status409Conflict;
+                    response.Code = "conflict";
+                    response.Message = uex.Message;
+                    break;
+
                 case NotFoundException uex:
                     status = StatusCodes.Status404NotFound;
                     response.Code = "not_found";
+                    response.Message = uex.Message;
+                    break;
+
+                case InvalidOperationException uex:
+                    status = StatusCodes.Status400BadRequest;
+                    response.Code = "bad_request";
                     response.Message = uex.Message;
                     break;
 

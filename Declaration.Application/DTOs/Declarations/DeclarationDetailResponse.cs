@@ -1,4 +1,6 @@
-﻿using Declaration.Domain.Enums;
+﻿using Declaration.Application.DTOs.Declarations.Audit;
+using Declaration.Application.DTOs.Declarations.SectionDTOs;
+using Declaration.Domain.Enums;
 
 namespace Declaration.Application.DTOs.Declarations
 {

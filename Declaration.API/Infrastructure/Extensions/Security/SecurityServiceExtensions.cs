@@ -1,4 +1,5 @@
-﻿using Declaration.Application.Interfaces;
+﻿using Declaration.API.Middlewares;
+using Declaration.Application.Interfaces;
 using Declaration.Application.Services;
 using Declaration.Application.Services.Access;
 using Declaration.Domain.Entity.Security;
@@ -60,6 +61,9 @@ namespace Declaration.API.Infrastructure.Extensions.Security
                     policy.RequireAuthenticatedUser()
                           .AddRequirements(new CompanyAccessRequirement()));
             });
+
+            services.AddSingleton<IAuthorizationMiddlewareResultHandler, JsonAuthorizationMiddlewareResultHandler>();
+
 
             return services;
         }

@@ -2,7 +2,7 @@
 {
     public record UpdateFreeSupplyAndShortagesRequest(
     int DeclarationId,
-    decimal InventoryShortage,
-    decimal OtherFreeSupply
+    decimal InventoryAndFixedAssetShortage,
+    decimal OtherFreeSupplyOrCashTransfer
 );
 }
