@@ -20,7 +20,6 @@ namespace Declaration.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromRoute] int companyId, [FromBody] CreateDeclarationRequest request, CancellationToken ct)
         {
-            request = request with { CompanyId = companyId };
             var result = await _service.CreateAsync(request, ct);
             return CreatedAtAction(nameof(GetById), new { companyId, id = result.Id }, result);
         }

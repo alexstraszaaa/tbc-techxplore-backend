@@ -1,7 +1,8 @@
 ﻿namespace Declaration.Application.DTOs.Declarations
 {
     public record CreateDeclarationRequest(
-    int Month,
-    int Year
+        int CompanyId,
+        int Month,
+        int Year
 );
 }
