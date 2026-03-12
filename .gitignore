@@ -88,3 +88,5 @@ _ReSharper*/
 
 # Rider
 *.sln.iml
+/.dotnet/.dotnet
+/Declaration.API/appsettings.json
