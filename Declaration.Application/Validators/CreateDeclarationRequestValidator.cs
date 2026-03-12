@@ -8,9 +8,6 @@ namespace Declaration.Application.Validators
     {
         public CreateDeclarationRequestValidator()
         {
-            RuleFor(x => x.CompanyId)
-            .GreaterThan(0).WithMessage("CompanyId must be valid.");
-
             RuleFor(x => x.Month)
                 .InclusiveBetween(1, 12).WithMessage("Month must be between 1 and 12.");
 

@@ -31,18 +31,18 @@ namespace Declaration.Application.Services.Declaration
         }
 
         public async Task<DeclarationSummaryResponse> CreateAsync(
-        CreateDeclarationRequest request, CancellationToken ct = default)
+        int companyId, CreateDeclarationRequest request, CancellationToken ct = default)
         {
-        if (!await _companyRepo.ExistsAsync(request.CompanyId, ct))
-            throw new NotFoundException($"Company {request.CompanyId} not found.");
+        if (!await _companyRepo.ExistsAsync(companyId, ct))
+            throw new NotFoundException($"Company {companyId} not found.");
 
-        if (await _declarationRepo.ExistsAsync(request.CompanyId, request.Month, request.Year, ct))
+        if (await _declarationRepo.ExistsAsync(companyId, request.Month, request.Year, ct))
             throw new ConflictException(
                 $"Declaration for {request.Month}/{request.Year} already exists.");
 
         var declaration = new TaxDeclaration
         {
-            CompanyId = request.CompanyId,
+            CompanyId = companyId,
             Month = request.Month,
             Year = request.Year,
             Status = DeclarationStatus.Draft,

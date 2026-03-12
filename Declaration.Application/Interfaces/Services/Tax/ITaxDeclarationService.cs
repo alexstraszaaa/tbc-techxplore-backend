@@ -6,7 +6,7 @@ namespace Declaration.Application.Interfaces.Services.Tax
     public interface ITaxDeclarationService
     {
         Task<DeclarationSummaryResponse> CreateAsync(
-            CreateDeclarationRequest request, CancellationToken ct = default);
+            int companyId, CreateDeclarationRequest request, CancellationToken ct = default);
 
         Task<DeclarationDetailResponse?> GetByIdAsync(
             int id, CancellationToken ct = default);

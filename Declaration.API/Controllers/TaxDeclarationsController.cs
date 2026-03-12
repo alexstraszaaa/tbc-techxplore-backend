@@ -3,7 +3,6 @@ using Declaration.Application.DTOs.Declarations.Audit;
 using Declaration.Application.DTOs.Declarations.ManualInputs;
 using Declaration.Application.Interfaces.Services.Tax;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Declaration.API.Controllers
@@ -20,7 +19,7 @@ namespace Declaration.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromRoute] int companyId, [FromBody] CreateDeclarationRequest request, CancellationToken ct)
         {
-            var result = await _service.CreateAsync(request, ct);
+            var result = await _service.CreateAsync(companyId, request, ct);
             return CreatedAtAction(nameof(GetById), new { companyId, id = result.Id }, result);
         }
 
