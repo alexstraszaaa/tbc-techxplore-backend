@@ -5,7 +5,8 @@ namespace Declaration.Domain.Entity.Attachments.Appendix2
     public class GamblingTaxComputation
     {
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
+        public int TaxDeclarationId { get; set; }
+        public TaxDeclaration TaxDeclaration { get; set; }
 
         // Col.1 - The amount of the difference between the bets received and the winnings paid out during the reporting month of electronic gambling games
         public decimal ElectronicCasinoNetStakesDomestic { get; set; }

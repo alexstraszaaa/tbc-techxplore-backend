@@ -3,7 +3,8 @@
     public class OldSystemTaxCredit
     {
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
+        public int TaxDeclarationId { get; set; }
+        public TaxDeclaration TaxDeclaration { get; set; }
 
         // Col.1 = 16.1.1
         public decimal TaxableDividendAmount { get; set; }

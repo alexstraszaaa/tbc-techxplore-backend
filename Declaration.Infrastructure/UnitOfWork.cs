@@ -1,7 +1,6 @@
 ﻿namespace Declaration.Infrastructure
 {
-    public class Class1
+    public class UnitOfWork
     {
-
     }
 }

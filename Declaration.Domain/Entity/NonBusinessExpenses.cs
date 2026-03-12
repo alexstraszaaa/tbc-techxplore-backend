@@ -4,7 +4,8 @@
     public class NonBusinessExpenses
     {
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
+        public int TaxDeclarationId { get; set; }
+        public TaxDeclaration TaxDeclaration { get; set; }
 
         public decimal UndocumentedExpense { get; set; }    // 17.1
         public decimal ExpenseWithoutBusinessPurpose { get; set; }     // 17.2

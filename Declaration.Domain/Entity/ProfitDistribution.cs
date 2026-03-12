@@ -5,8 +5,8 @@
     public class ProfitDistribution
     {
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
-        public Declaration Declaration { get; set; }
+        public int TaxDeclarationId { get; set; }
+        public TaxDeclaration TaxDeclaration { get; set; }
 
         // Dividend
 
@@ -51,7 +51,7 @@
         // Cost > Sales price -> Difference
         public decimal? TransferPricing_RelatedParty_ExpenseExceedsMarketPrice { get; set; } // 16.3.2
         // Price > Income
-        public decimal? TransferPricing_ExemptParty_MarketPriceExceedsRevenue { get; set; }// 16.4.1
+        public decimal? TransferPricing_ExemptParty_MarketPriceExceedsRevenue { get; set; } // 16.4.1
         // Cost > Price
         public decimal? TransferPricing_ExemptParty_ExpenseExceedsMarketPrice { get; set; } // 16.4.2
 

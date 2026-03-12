@@ -3,8 +3,8 @@
     public class TaxComputation
     {
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
-        public Declaration Declaration { get; set; }
+        public int TaxDeclarationId { get; set; }
+        public TaxDeclaration TaxDeclaration { get; set; }
 
         // based on Company Tax Status
         public decimal TaxRate { get; set; }  // e.g. 0.15m or 0.05m

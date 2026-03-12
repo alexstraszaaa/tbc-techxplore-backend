@@ -4,8 +4,8 @@
     public class PaymentsToExemptParties
     {
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
-        public Declaration Declaration { get; set; }
+        public int TaxDeclarationId { get; set; }
+        public TaxDeclaration TaxDeclaration { get; set; }
 
         // Loan-paying loan group
         // 18.1

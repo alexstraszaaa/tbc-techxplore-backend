@@ -4,7 +4,7 @@
     {
         // Appendix 2
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
+        public int TaxDeclarationId { get; set; }
 
         // Balance of inventory at the end of the year
         public decimal InventoryBalanceAtYearEnd { get; set; }

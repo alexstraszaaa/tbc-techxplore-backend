@@ -3,8 +3,8 @@
     public class GamblingTaxComputation
     {
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
-        public Declaration Declaration { get; set; }
+        public int TaxDeclarationId { get; set; }
+        public TaxDeclaration TaxDeclaration { get; set; }
 
         // Row 1
         // Online casino operator: stakes received from foreign players

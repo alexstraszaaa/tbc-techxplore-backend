@@ -4,7 +4,8 @@
     public class AuditBasedTaxReduction
     {
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
+        public int TaxDeclarationId { get; set; }
+        public TaxDeclaration TaxDeclaration { get; set; }
 
         // Tax claim number
         public string TaxDemandNumber { get; set; }
