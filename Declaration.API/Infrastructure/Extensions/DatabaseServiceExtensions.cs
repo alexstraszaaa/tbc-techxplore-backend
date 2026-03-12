@@ -11,7 +11,14 @@ namespace Declaration.API.Infrastructure.Extensions
         IConfiguration configuration)
         {
             services.AddDbContext<DeclarationManagementContext>(options => options.UseSqlServer(
-                configuration.GetConnectionString(nameof(ConnectionString.DefaultConnection))
+                configuration.GetConnectionString(nameof(ConnectionString.DefaultConnection)),
+                sqlOptions =>
+                {
+                    sqlOptions.EnableRetryOnFailure(
+                    maxRetryCount: 5,
+                    maxRetryDelay: TimeSpan.FromSeconds(10),
+                    errorNumbersToAdd: null);
+                }
                 ));
 
             return services;

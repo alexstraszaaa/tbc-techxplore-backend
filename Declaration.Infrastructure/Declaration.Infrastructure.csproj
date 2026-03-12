@@ -7,7 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Repositories\" />
+    <ProjectReference Include="..\Declaration.Application\Declaration.Application.csproj" />
+    <ProjectReference Include="..\Declaration.Persistence\Declaration.Persistence.csproj" />
   </ItemGroup>
 
 </Project>

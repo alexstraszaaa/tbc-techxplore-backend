@@ -1,5 +1,11 @@
 using Declaration.API.Infrastructure.Extensions;
+using Declaration.API.Infrastructure.Extensions.Middlewares;
+using Declaration.API.Infrastructure.Extensions.Repositories;
+using Declaration.API.Infrastructure.Extensions.Security;
+using Declaration.API.Infrastructure.Extensions.Service;
 using Declaration.API.Infrastructure.Extensions.Swagger;
+using Declaration.Persistence.Seeds;
+using Swashbuckle.AspNetCore.SwaggerUI;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +18,10 @@ builder.Services.AddEndpointsApiExplorer();
 
 builder.Services
     .AddDatabase(builder.Configuration)
+    .AddIdentityAndJwt(builder.Configuration)
+    .AddCompanyAuthorization()
+    .AddRepositories()
+    .AddApplicationServices()
     .AddSwagger();
 
 var app = builder.Build();
@@ -19,14 +29,24 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwagger(c => c.RouteTemplate = "docs/{documentName}/openapi.json");
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/docs/v1/openapi.json", "Declaration API v1");
+        c.RoutePrefix = "docs";
+        c.EnablePersistAuthorization();
+        c.DisplayRequestDuration();
+        c.DocExpansion(DocExpansion.None);
+    });
 }
 
+app.UseGlobalExceptionHandling();
 app.UseHttpsRedirection();
-
+app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapControllers();
+
+// seed data
+await DevDatabaseSeeder.SeedAsync(app.Services);
 
 app.Run();

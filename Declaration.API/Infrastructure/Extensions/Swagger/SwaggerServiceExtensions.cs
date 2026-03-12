@@ -1,4 +1,6 @@
-﻿using Microsoft.OpenApi.Any;
+﻿using Declaration.API.Infrastructure.Helpers;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.OpenApi.Any;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
 
@@ -9,24 +11,44 @@ namespace Declaration.API.Infrastructure.Extensions.Swagger
         public static IServiceCollection AddSwagger(this IServiceCollection services)
         {
             services.AddEndpointsApiExplorer();
+
             services.AddSwaggerGen(options =>
             {
-                options.SwaggerDoc("v1", new()
+                options.SwaggerDoc("v1", new OpenApiInfo
                 {
-                    Title = "Library Management API",
+                    Title = "Declaration API",
                     Version = "v1",
-                    Description = "REST API for managing books, authors, patrons, and borrow records"
+                    Description = "API for company declaration workflows"
                 });
 
-                var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+                // Better client-generation stability for frontend codegen
+                options.CustomSchemaIds(t => t.FullName?.Replace("+", "."));
+                options.CustomOperationIds(api =>
+                {
+                    var controller = api.ActionDescriptor.RouteValues["controller"];
+                    var action = api.ActionDescriptor.RouteValues["action"];
+                    return $"{controller}_{action}";
+                });
 
-                options.IncludeXmlComments(xmlPath);
+                options.SupportNonNullableReferenceTypes();
+                options.SchemaFilter<DateTimeSchemaFilter>();
+                options.OperationFilter<AuthorizeOperationFilter>();
 
-                ConfigureDateTimeSchemas(options);
-                ConfigureXmlComments(options);
-                ConfigureSecurityDefinition(options);
-                ConfigureTagGrouping(options);
+                // Load all XML docs that exist (API + referenced projects)
+                foreach (var xml in Directory.GetFiles(AppContext.BaseDirectory, "*.xml"))
+                {
+                    options.IncludeXmlComments(xml, includeControllerXmlComments: true);
+                }
+
+                options.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Description = "Paste JWT token only. Swagger will send: Bearer {token}",
+                    In = ParameterLocation.Header,
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT"
+                });
             });
 
             return services;
