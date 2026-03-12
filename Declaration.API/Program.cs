@@ -4,6 +4,7 @@ using Declaration.API.Infrastructure.Extensions.Repositories;
 using Declaration.API.Infrastructure.Extensions.Security;
 using Declaration.API.Infrastructure.Extensions.Service;
 using Declaration.API.Infrastructure.Extensions.Swagger;
+using Declaration.API.Infrastructure.Validators;
 using Declaration.Persistence.Seeds;
 using Swashbuckle.AspNetCore.SwaggerUI;
 
@@ -22,6 +23,7 @@ builder.Services
     .AddCompanyAuthorization()
     .AddRepositories()
     .AddApplicationServices()
+    .AddValidation()
     .AddSwagger();
 
 var app = builder.Build();

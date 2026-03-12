@@ -1,4 +1,5 @@
 using Declaration.Application.DTOs;
+using Declaration.Application.Exceptions;
 using Declaration.Application.Interfaces;
 using Declaration.Domain.Entity.Security;
 using Microsoft.AspNetCore.Authorization;
@@ -21,10 +22,16 @@ namespace Declaration.API.Controllers
             var user = await userManager.FindByNameAsync(request.Email)
                        ?? await userManager.FindByEmailAsync(request.Email);
 
-            if (user is null || !user.IsActive) return Unauthorized();
+            if (user is null || !user.IsActive)
+            {
+                throw new NotFoundException("User not found");
+            }
 
             var valid = await userManager.CheckPasswordAsync(user, request.Password);
-            if (!valid) return Unauthorized();
+            if (!valid)
+            {
+                throw new UnauthorizedAppException("Incorrect email or password.");
+            }
 
             var roles = await userManager.GetRolesAsync(user);
             var token = jwtTokenService.CreateToken(user, roles);

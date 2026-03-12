@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Declaration.Application.DTOs.Errors;
+using Declaration.Application.Exceptions;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Declaration.API.Middlewares
 {
@@ -18,7 +20,7 @@ namespace Declaration.API.Middlewares
             _env = env;
         }
 
-        public async Task Invoke(HttpContext context)
+        public async Task InvokeAsync(HttpContext context)
         {
             try
             {
@@ -26,20 +28,46 @@ namespace Declaration.API.Middlewares
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Unhandled exception");
-
-                var problem = new ProblemDetails
-                {
-                    Status = StatusCodes.Status500InternalServerError,
-                    Title = "Unexpected server error",
-                    Detail = _env.IsDevelopment() ? ex.Message : null,
-                    Instance = context.Request.Path
-                };
-
-                context.Response.StatusCode = problem.Status.Value;
-                context.Response.ContentType = "application/problem+json";
-                await context.Response.WriteAsJsonAsync(problem);
+                await WriteError(context, ex);
             }
+        }
+
+        private async Task WriteError(HttpContext ctx, Exception ex)
+        {
+            int status;
+            var response = new ApiErrorResponse { TraceId = ctx.TraceIdentifier };
+
+            switch (ex)
+            {
+                //case ValidationAppException vex:
+                //    status = StatusCodes.Status400BadRequest;
+                //    response.Code = "validation_error";
+                //    response.Message = vex.Message;
+                //    response.Errors = vex.Errors;
+                //    break;
+
+                case UnauthorizedAppException uex:
+                    status = StatusCodes.Status401Unauthorized;
+                    response.Code = "incorrect_credentials";
+                    response.Message = uex.Message;
+                    break;
+
+                case NotFoundException uex:
+                    status = StatusCodes.Status404NotFound;
+                    response.Code = "not_found";
+                    response.Message = uex.Message;
+                    break;
+
+                default:
+                    status = StatusCodes.Status500InternalServerError;
+                    response.Code = "internal_error";
+                    response.Message = "Unexpected server error";
+                    break;
+            }
+
+            ctx.Response.StatusCode = status;
+            ctx.Response.ContentType = "application/json";
+            await ctx.Response.WriteAsJsonAsync(response);
         }
     }
 }
