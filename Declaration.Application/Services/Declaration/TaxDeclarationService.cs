@@ -3,6 +3,7 @@ using Declaration.Application.DTOs.Declarations.Audit;
 using Declaration.Application.DTOs.Declarations.ManualInputs;
 using Declaration.Application.DTOs.Declarations.SectionDTOs;
 using Declaration.Application.Exceptions;
+using Declaration.Application.Interfaces.Banking;
 using Declaration.Application.Interfaces.Repositories;
 using Declaration.Application.Interfaces.Services.Declaration;
 using Declaration.Application.Interfaces.Services.Tax;
@@ -19,53 +20,57 @@ namespace Declaration.Application.Services.Declaration
         private readonly ITaxDeclarationRepository _declarationRepo;
         private readonly ICompanyRepository _companyRepo;
         private readonly IDeclarationCalculationService _calculator;
+        private readonly IBankingDataService _bankingData;
 
         public TaxDeclarationService(
         ITaxDeclarationRepository declarationRepo,
         ICompanyRepository companyRepo,
-        IDeclarationCalculationService calculator)
+        IDeclarationCalculationService calculator,
+        IBankingDataService bankingData)
         {
             _declarationRepo = declarationRepo;
             _companyRepo = companyRepo;
             _calculator = calculator;
+            _bankingData = bankingData;
         }
 
         public async Task<DeclarationSummaryResponse> CreateAsync(
-        int companyId, CreateDeclarationRequest request, CancellationToken ct = default)
+            int companyId, CreateDeclarationRequest request, CancellationToken ct = default
+        )
         {
-        if (!await _companyRepo.ExistsAsync(companyId, ct))
-            throw new NotFoundException($"Company {companyId} not found.");
+            var company = await _companyRepo.GetByIdAsync(companyId, ct)
+           ?? throw new NotFoundException($"Company {companyId} not found.");
 
-        if (await _declarationRepo.ExistsAsync(companyId, request.Month, request.Year, ct))
-            throw new ConflictException(
-                $"Declaration for {request.Month}/{request.Year} already exists.");
+            if (await _declarationRepo.ExistsAsync(companyId, request.Month, request.Year, ct))
+                throw new ConflictException(
+                    $"Declaration for {request.Month}/{request.Year} already exists.");
 
-        var declaration = new TaxDeclaration
-        {
-            CompanyId = companyId,
-            Month = request.Month,
-            Year = request.Year,
-            Status = DeclarationStatus.Draft,
-            CreatedAt = DateTime.UtcNow,
-
-            // Initialize all required sections with zero values
-            ProfitDistribution = new ProfitDistribution(),
-            NonBusinessExpenses = new NonBusinessExpenses(),
-            PaymentsToExemptParties = new PaymentsToExemptParties(),
-            FreeSupplyAndShortages = new FreeSupplyAndShortages(),
-            ExcessRepresentationExpense = new ExcessRepresentationExpense(),
-            LoanAndCapitalLedger = new LoanAndCapitalLedger
+            var declaration = new TaxDeclaration
             {
-                LoansGranted = new LoanLedgerEntry(),
-                LoansReceived = new LoanLedgerEntry(),
-                CompanyCapital = new CapitalLedgerEntry(),
-                CapitalInOtherCompany = new CapitalLedgerEntry()
-            }
-        };
+                CompanyId = companyId,
+                Company = company,
+                Month = request.Month,
+                Year = request.Year,
+                Status = DeclarationStatus.Draft,
+                CreatedAt = DateTime.UtcNow,
 
-        await _declarationRepo.AddAsync(declaration, ct);
-        return MapToSummary(declaration);
-    }
+                ProfitDistribution = new ProfitDistribution(),
+                NonBusinessExpenses = new NonBusinessExpenses(),
+                PaymentsToExemptParties = new PaymentsToExemptParties(),
+                FreeSupplyAndShortages = new FreeSupplyAndShortages(),
+                ExcessRepresentationExpense = new ExcessRepresentationExpense(),
+                LoanAndCapitalLedger = new LoanAndCapitalLedger
+                {
+                    LoansGranted = new LoanLedgerEntry(),
+                    LoansReceived = new LoanLedgerEntry(),
+                    CompanyCapital = new CapitalLedgerEntry(),
+                    CapitalInOtherCompany = new CapitalLedgerEntry()
+                }
+            };
+
+            await _declarationRepo.AddAsync(declaration, ct);
+            return MapToSummary(declaration);
+        }
 
     public async Task<DeclarationDetailResponse?> GetByIdAsync(
         int id, CancellationToken ct = default)
@@ -366,6 +371,36 @@ namespace Declaration.Application.Services.Declaration
             return MapToDetail(declaration);
         }
 
+        public async Task<DeclarationDetailResponse> PrefillFromBankDataAsync(
+    int declarationId, CancellationToken ct = default)
+        {
+            var declaration = await LoadOrThrowAsync(declarationId, ct);
+
+            var profitTask = _bankingData.ExtractProfitDistributionAsync(declaration.CompanyId, declaration.Month, declaration.Year, ct);
+            var paymentsTask = _bankingData.ExtractPaymentsToExemptPartiesAsync(declaration.CompanyId, declaration.Month, declaration.Year, ct);
+            var ledgerTask = _bankingData.ExtractLoanAndCapitalLedgerAsync(declaration.CompanyId, declaration.Month, declaration.Year, ct);
+
+            await Task.WhenAll(profitTask, paymentsTask, ledgerTask);
+
+            if (profitTask.Result is { } profit)
+            {
+                await UpdateProfitDistributionAsync(profit with { DeclarationId = declarationId }, ct);
+            }
+
+            if (paymentsTask.Result is { } payments)
+            {
+                await UpdatePaymentsToExemptPartiesAsync(payments with { DeclarationId = declarationId }, ct);
+            }
+
+            if (ledgerTask.Result is { } ledger)
+            {
+                await UpdateLoanAndCapitalLedgerAsync(ledger with { DeclarationId = declarationId }, ct);
+            }
+
+            return await GetByIdAsync(declarationId, ct)
+                ?? throw new NotFoundException($"Declaration {declarationId} not found.");
+        }
+
         // Private helpers
 
         private async Task<TaxDeclaration> LoadOrThrowAsync(
@@ -542,9 +577,6 @@ namespace Declaration.Application.Services.Declaration
             t.RecoveredFromDepositGuaranteeRelease, t.RecoveredFromAuditCorrection,
             t.TotalTaxReduction, t.TaxDue, t.TaxRefund);
 
-        public Task<DeclarationDetailResponse> PreFillFromBankDataAsync(int declarationId, CancellationToken ct = default)
-        {
-            throw new NotImplementedException();
-        }
+        
     }
 }

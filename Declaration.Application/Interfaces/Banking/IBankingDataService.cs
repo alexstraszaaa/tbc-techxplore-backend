@@ -1,10 +1,8 @@
 ﻿using Declaration.Application.DTOs.Declarations;
-
-namespace Declaration.Application.Interfaces.Services
+namespace Declaration.Application.Interfaces.Banking
 {
     public interface IBankingDataService
     {
-        // Returns pre-filled section requests based on bank transactions
         Task<UpdateProfitDistributionRequest?> ExtractProfitDistributionAsync(
             int companyId, int month, int year, CancellationToken ct = default);
 

@@ -67,7 +67,7 @@ namespace Declaration.Application.Interfaces.Services.Tax
         Task<DeclarationDetailResponse> SubmitAsync(
             int declarationId, CancellationToken ct = default);
 
-        Task<DeclarationDetailResponse> PreFillFromBankDataAsync(
+        Task<DeclarationDetailResponse> PrefillFromBankDataAsync(
             int declarationId, CancellationToken ct = default);
     }
 }
