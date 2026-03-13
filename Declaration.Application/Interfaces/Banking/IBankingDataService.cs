@@ -11,5 +11,10 @@ namespace Declaration.Application.Interfaces.Banking
 
         Task<UpdateLoanAndCapitalLedgerRequest?> ExtractLoanAndCapitalLedgerAsync(
             int companyId, int month, int year, CancellationToken ct = default);
+
+        Task<decimal?> ExtractAnnualRevenueAsync(int companyId, int year, CancellationToken ct = default);
+        Task<decimal?> ExtractAnnualSalaryFundAsync(int companyId, int year, CancellationToken ct = default);
+        Task<decimal?> ExtractActualRepresentationExpenseAsync(int companyId, int year, CancellationToken ct = default);
+
     }
 }

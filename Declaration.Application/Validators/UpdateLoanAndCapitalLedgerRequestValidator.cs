@@ -7,7 +7,6 @@ namespace Declaration.Application.Validators
     {
         public UpdateLoanAndCapitalLedgerRequestValidator()
         {
-            RuleFor(x => x.DeclarationId).GreaterThan(0);
 
             RuleFor(x => x.LoansGranted).SetValidator(new LoanLedgerEntryRequestValidator());
             RuleFor(x => x.LoansReceived).SetValidator(new LoanLedgerEntryRequestValidator());

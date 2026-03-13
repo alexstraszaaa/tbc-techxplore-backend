@@ -1,7 +1,7 @@
 ﻿namespace Declaration.Application.DTOs.Declarations
 {
+    /// <summary>Update excess representation expense section.</summary>
     public record UpdateExcessRepresentationExpenseRequest(
-        int DeclarationId,
         decimal ActualRepresentationExpense,
         decimal AnnualSalaryFund,
         decimal AnnualRevenue

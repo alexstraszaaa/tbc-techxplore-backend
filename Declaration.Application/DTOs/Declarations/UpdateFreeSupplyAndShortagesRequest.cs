@@ -1,7 +1,7 @@
 ﻿namespace Declaration.Application.DTOs.Declarations
 {
+    /// <summary>Update free supply and shortages section.</summary>
     public record UpdateFreeSupplyAndShortagesRequest(
-    int DeclarationId,
     decimal InventoryAndFixedAssetShortage,
     decimal OtherFreeSupplyOrCashTransfer
 );

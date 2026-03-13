@@ -25,5 +25,14 @@ namespace Declaration.Infrastructure.Repositories
         public async Task<IReadOnlyList<Company>> GetAllAsync(CancellationToken ct = default)
             => await _context.Companies.ToListAsync(ct);
 
+        public async Task<bool> ExistsByTinAsync(string tin, CancellationToken ct = default)
+            => await _context.Companies.AnyAsync(c => c.TaxIdentificationNumber == tin, ct);
+
+        public async Task AddAsync(Company company, CancellationToken ct = default)
+        {
+            await _context.Companies.AddAsync(company, ct);
+            await _context.SaveChangesAsync(ct);
+        }
+
     }
 }

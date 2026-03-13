@@ -1,7 +1,7 @@
 ﻿namespace Declaration.Application.DTOs.Declarations
 {
+    /// <summary>Update old system tax credit section.</summary>
     public record UpdateOldSystemTaxCreditRequest(
-        int DeclarationId,
         decimal TaxPaidInOldSystem,
         decimal NetProfitInOldSystem,
         decimal SharesTransferredInLieuOfDividend

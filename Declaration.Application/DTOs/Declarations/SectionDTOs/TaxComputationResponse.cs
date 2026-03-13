@@ -1,5 +1,6 @@
 ﻿namespace Declaration.Application.DTOs.Declarations.SectionDTOs
 {
+    /// <summary>Final tax computation values.</summary>
     public record TaxComputationResponse(
     decimal TotalTaxableBase,           // Col.21
     decimal ExemptDistributions,        // Col.22

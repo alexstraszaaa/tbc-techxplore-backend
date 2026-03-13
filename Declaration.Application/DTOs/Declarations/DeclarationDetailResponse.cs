@@ -4,6 +4,7 @@ using Declaration.Domain.Enums;
 
 namespace Declaration.Application.DTOs.Declarations
 {
+    /// <summary>Full declaration payload used for details/edit screens.</summary>
     // Full — for editing/viewing a single declaration
     public record DeclarationDetailResponse(
     int Id,

@@ -1,7 +1,7 @@
 ﻿namespace Declaration.Application.DTOs.Declarations
 {
+    /// <summary>Update non-business expenses section.</summary>
     public record UpdateNonBusinessExpensesRequest(
-    int DeclarationId,
     decimal UndocumentedExpense,
     decimal ExpenseWithoutBusinessPurpose,
     decimal OtherNonBusinessExpense

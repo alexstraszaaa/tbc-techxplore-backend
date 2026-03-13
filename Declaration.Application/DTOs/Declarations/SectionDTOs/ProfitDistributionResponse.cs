@@ -1,5 +1,6 @@
 ﻿namespace Declaration.Application.DTOs.Declarations.SectionDTOs
 {
+    /// <summary>Profit distribution section values.</summary>
     public record ProfitDistributionResponse(
     decimal DividendFromPreReformEarnings,
     decimal DividendAfterSpecialStatusLoss,

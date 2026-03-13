@@ -15,7 +15,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-//builder.Services.AddSwaggerGen();
 
 builder.Services
     .AddDatabase(builder.Configuration)
@@ -24,18 +23,25 @@ builder.Services
     .AddRepositories()
     .AddApplicationServices()
     .AddValidation()
-    .AddSwagger();
+    .AddSwagger(builder.Configuration);
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+var swaggerEnabled = app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled");
+if (swaggerEnabled)
 {
-    app.UseSwagger(c => c.RouteTemplate = "docs/{documentName}/openapi.json");
+    var swaggerDocumentName = app.Configuration["Swagger:DocumentName"] ?? "v1";
+    var swaggerRoutePrefix = app.Configuration["Swagger:RoutePrefix"] ?? "docs";
+    var swaggerJsonRouteTemplate = app.Configuration["Swagger:JsonRouteTemplate"] ?? "docs/{documentName}/openapi.json";
+    var swaggerEndpoint = "/" + swaggerJsonRouteTemplate.Replace("{documentName}", swaggerDocumentName, StringComparison.OrdinalIgnoreCase);
+    var swaggerTitle = app.Configuration["Swagger:Title"] ?? "Declaration API";
+
+    app.UseSwagger(c => c.RouteTemplate = swaggerJsonRouteTemplate);
     app.UseSwaggerUI(c =>
     {
-        c.SwaggerEndpoint("/docs/v1/openapi.json", "Declaration API v1");
-        c.RoutePrefix = "docs";
+        c.SwaggerEndpoint(swaggerEndpoint, $"{swaggerTitle} {swaggerDocumentName}");
+        c.RoutePrefix = swaggerRoutePrefix;
         c.EnablePersistAuthorization();
         c.DisplayRequestDuration();
         c.DocExpansion(DocExpansion.None);

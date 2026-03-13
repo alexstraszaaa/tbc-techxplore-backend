@@ -1,5 +1,6 @@
 ﻿namespace Declaration.Application.DTOs.Declarations.SectionDTOs
 {
+    /// <summary>Gambling tax computation section values.</summary>
     public record GamblingTaxComputationResponse(
     decimal OnlineCasino_ForeignPlayerStakesMinusWinnings,
     decimal OnlineTotalizator_DomesticStakes,

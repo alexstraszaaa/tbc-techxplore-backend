@@ -1,5 +1,6 @@
 ﻿namespace Declaration.Application.DTOs.Declarations.SectionDTOs
 {
+    /// <summary>Old system tax credit correction item.</summary>
     public record OldSystemTaxCreditCorrectionResponse(
     int Id,
     int CorrectedPeriodMonth,

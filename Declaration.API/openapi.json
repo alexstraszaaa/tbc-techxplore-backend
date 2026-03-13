@@ -1,0 +1,3111 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Declaration API",
+    "description": "API for company declaration workflows",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/Auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Authenticate user and return JWT access token.",
+        "description": "Sample request:\r\n{\r\n  \"email\": \"dev@company.com\",\r\n  \"password\": \"P@ssw0rd!\"\r\n}\r\n            \r\nSample response:\r\n{\r\n  \"accessToken\": \"eyJhbGciOiJIUzI1NiIs...\"\r\n}",
+        "operationId": "Auth_Login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.LoginRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.LoginRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Login.LoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Companies/{companyId}": {
+      "get": {
+        "tags": [
+          "Companies"
+        ],
+        "summary": "Get a single company by id.",
+        "operationId": "Companies_GetById",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Company.CompanyResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/Companies/seed": {
+      "post": {
+        "tags": [
+          "Companies"
+        ],
+        "summary": "Create/register company from TIN and assign current user as owner.",
+        "description": "Sample request:\r\n{\r\n  \"tin\": \"204495365\"\r\n}",
+        "operationId": "Companies_SeedFromTin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Company.RegisterCompanyByTinRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Company.RegisterCompanyByTinRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Company.RegisterCompanyByTinRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Company.CompanyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/Home": {
+      "get": {
+        "tags": [
+          "Home"
+        ],
+        "operationId": "Home_Get",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/companies/{companyId}/declarations": {
+      "post": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Create declaration for company.",
+        "operationId": "TaxDeclarations_Create",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.CreateDeclarationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.CreateDeclarationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.CreateDeclarationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationSummaryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "List declarations by company.",
+        "operationId": "TaxDeclarations_GetByCompany",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationSummaryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{id}": {
+      "get": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Get declaration by id.",
+        "operationId": "TaxDeclarations_GetById",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Delete draft declaration.",
+        "operationId": "TaxDeclarations_Delete",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{declarationId}/profit-distribution": {
+      "put": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Update profit distribution section.",
+        "operationId": "TaxDeclarations_UpdateProfitDistribution",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "declarationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateProfitDistributionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateProfitDistributionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateProfitDistributionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{declarationId}/non-business-expenses": {
+      "put": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Update non-business expenses section.",
+        "operationId": "TaxDeclarations_UpdateNonBusinessExpenses",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "declarationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateNonBusinessExpensesRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateNonBusinessExpensesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateNonBusinessExpensesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{declarationId}/payments-to-exempt-parties": {
+      "put": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Update payments to exempt parties section.",
+        "operationId": "TaxDeclarations_UpdatePaymentsToExemptParties",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "declarationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdatePaymentsToExemptPartiesRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdatePaymentsToExemptPartiesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdatePaymentsToExemptPartiesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{declarationId}/free-supply-and-shortages": {
+      "put": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Update free supply and shortages section.",
+        "operationId": "TaxDeclarations_UpdateFreeSupplyAndShortages",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "declarationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateFreeSupplyAndShortagesRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateFreeSupplyAndShortagesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateFreeSupplyAndShortagesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{declarationId}/excess-representation-expense": {
+      "put": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Update excess representation expense section.",
+        "operationId": "TaxDeclarations_UpdateExcessRepresentationExpense",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "declarationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateExcessRepresentationExpenseRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateExcessRepresentationExpenseRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateExcessRepresentationExpenseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{declarationId}/loan-and-capital-ledger": {
+      "put": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Update loan and capital ledger section.",
+        "operationId": "TaxDeclarations_UpdateLoanAndCapitalLedger",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "declarationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateLoanAndCapitalLedgerRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateLoanAndCapitalLedgerRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateLoanAndCapitalLedgerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{declarationId}/old-system-tax-credit": {
+      "put": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Update old system tax credit section.",
+        "operationId": "TaxDeclarations_UpdateOldSystemTaxCredit",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "declarationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateOldSystemTaxCreditRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateOldSystemTaxCreditRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateOldSystemTaxCreditRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{declarationId}/old-system-tax-credit-correction": {
+      "post": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Add old system tax credit correction row.",
+        "operationId": "TaxDeclarations_AddOldSystemTaxCreditCorrection",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "declarationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.AddOldSystemTaxCreditCorrectionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.AddOldSystemTaxCreditCorrectionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.AddOldSystemTaxCreditCorrectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{declarationId}/old-system-tax-credit-correction/{correctionId}": {
+      "delete": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Remove old system tax credit correction row.",
+        "operationId": "TaxDeclarations_RemoveOldSystemTaxCreditCorrection",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "declarationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "correctionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{declarationId}/gambling-tax-computation": {
+      "put": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Update gambling tax computation section.",
+        "operationId": "TaxDeclarations_UpdateGamblingTaxComputation",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "declarationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateGamblingTaxComputationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateGamblingTaxComputationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.UpdateGamblingTaxComputationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{id}/prefill-from-bank": {
+      "post": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Prefill declaration from banking data.",
+        "operationId": "TaxDeclarations_PrefillFromBank",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{declarationId}/manual-tax-inputs": {
+      "put": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Update manual tax computation inputs.",
+        "operationId": "TaxDeclarations_UpdateManualTaxInputs",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "declarationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.ManualInputs.UpdateTaxComputationManualInputsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.ManualInputs.UpdateTaxComputationManualInputsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.ManualInputs.UpdateTaxComputationManualInputsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{id}/calculate": {
+      "post": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Calculate declaration tax computation.",
+        "operationId": "TaxDeclarations_Calculate",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/companies/{companyId}/declarations/{id}/submit": {
+      "post": {
+        "tags": [
+          "TaxDeclarations"
+        ],
+        "summary": "Submit declaration.",
+        "operationId": "TaxDeclarations_Submit",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.DeclarationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Declaration.Application.DTOs.Errors.ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Declaration.Application.DTOs.Company.CompanyResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "taxIdentificationNumber": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Declaration.Domain.Enums.CompanyStatus"
+          },
+          "taxStatus": {
+            "$ref": "#/components/schemas/Declaration.Domain.Enums.CompanyTaxStatus"
+          },
+          "address": {
+            "type": "string"
+          },
+          "activityType": {
+            "type": "string"
+          },
+          "naceCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Company response payload."
+      },
+      "Declaration.Application.DTOs.Company.RegisterCompanyByTinRequest": {
+        "type": "object",
+        "properties": {
+          "tin": {
+            "type": "string",
+            "description": "Tax identification number. Example: 204495365."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Register a company by tax identification number."
+      },
+      "Declaration.Application.DTOs.Declarations.AddOldSystemTaxCreditCorrectionRequest": {
+        "type": "object",
+        "properties": {
+          "correctedPeriodMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "correctedPeriodYear": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "previouslyClaimed_Line25_1": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousPeriod_Line16_1_1": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Add old system tax credit correction item."
+      },
+      "Declaration.Application.DTOs.Declarations.Audit.AuditBasedTaxReductionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "declarationId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "taxDemandNumber": {
+            "type": "string"
+          },
+          "taxDemandDate": {
+            "type": "string",
+            "description": "UTC datetime in ISO-8601 format (yyyy-MM-ddTHH:mm:ssZ). Must end with 'Z' to indicate UTC. (UTC datetime in ISO-8601 format (yyyy-MM-ddTHH:mm:ssZ). Must end with 'Z' to indicate UTC.)",
+            "format": "date-time",
+            "example": "2026-04-15T09:00:00Z"
+          },
+          "auditedTaxableAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "taxReductionAmount": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Audit-based tax reduction details."
+      },
+      "Declaration.Application.DTOs.Declarations.CapitalLedgerEntryRequest": {
+        "type": "object",
+        "properties": {
+          "openingBalance": {
+            "type": "number",
+            "format": "double"
+          },
+          "increase": {
+            "type": "number",
+            "format": "double"
+          },
+          "decrease": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Capital ledger line."
+      },
+      "Declaration.Application.DTOs.Declarations.CreateDeclarationRequest": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "integer",
+            "description": "Month in range 1-12. Example: 3.",
+            "format": "int32"
+          },
+          "year": {
+            "type": "integer",
+            "description": "Year in range 2017-2100. Example: 2026.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Create declaration request."
+      },
+      "Declaration.Application.DTOs.Declarations.DeclarationDetailResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "companyId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Declaration.Domain.Enums.DeclarationStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "UTC datetime in ISO-8601 format (yyyy-MM-ddTHH:mm:ssZ). Must end with 'Z' to indicate UTC. (UTC datetime in ISO-8601 format (yyyy-MM-ddTHH:mm:ssZ). Must end with 'Z' to indicate UTC.)",
+            "format": "date-time",
+            "example": "2026-04-15T09:00:00Z"
+          },
+          "profitDistribution": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.ProfitDistributionResponse"
+          },
+          "nonBusinessExpenses": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.NonBusinessExpensesResponse"
+          },
+          "paymentsToExemptParties": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.PaymentsToExemptPartiesResponse"
+          },
+          "freeSupplyAndShortages": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.FreeSupplyAndShortagesResponse"
+          },
+          "excessRepresentationExpense": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.ExcessRepresentationExpenseResponse"
+          },
+          "loanAndCapitalLedger": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.LoanAndCapitalLedgerResponse"
+          },
+          "oldSystemTaxCredit": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.OldSystemTaxCreditResponse"
+          },
+          "oldSystemTaxCreditCorrections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.OldSystemTaxCreditCorrectionResponse"
+            }
+          },
+          "auditBasedTaxReduction": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.Audit.AuditBasedTaxReductionResponse"
+          },
+          "gamblingTaxComputation": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.GamblingTaxComputationResponse"
+          },
+          "taxComputation": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.TaxComputationResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Full declaration payload used for details/edit screens."
+      },
+      "Declaration.Application.DTOs.Declarations.DeclarationSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "companyId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Declaration.Domain.Enums.DeclarationStatus"
+          },
+          "taxDue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "taxRefund": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "UTC datetime in ISO-8601 format (yyyy-MM-ddTHH:mm:ssZ). Must end with 'Z' to indicate UTC. (UTC datetime in ISO-8601 format (yyyy-MM-ddTHH:mm:ssZ). Must end with 'Z' to indicate UTC.)",
+            "format": "date-time",
+            "example": "2026-04-15T09:00:00Z"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Lightweight declaration item used in list views."
+      },
+      "Declaration.Application.DTOs.Declarations.LoanLedgerEntryRequest": {
+        "type": "object",
+        "properties": {
+          "openingBalance": {
+            "type": "number",
+            "format": "double"
+          },
+          "increase": {
+            "type": "number",
+            "format": "double"
+          },
+          "increaseFromRevaluation": {
+            "type": "number",
+            "format": "double"
+          },
+          "decrease": {
+            "type": "number",
+            "format": "double"
+          },
+          "decreaseFromRevaluation": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Loan ledger line."
+      },
+      "Declaration.Application.DTOs.Declarations.ManualInputs.UpdateTaxComputationManualInputsRequest": {
+        "type": "object",
+        "properties": {
+          "exemptDistributions": {
+            "type": "number",
+            "format": "double"
+          },
+          "creditFromForeignTax": {
+            "type": "number",
+            "format": "double"
+          },
+          "recoveredFromSecurityOrClaimSale": {
+            "type": "number",
+            "format": "double"
+          },
+          "recoveredFromLoanOrAdvanceReturn": {
+            "type": "number",
+            "format": "double"
+          },
+          "recoveredFromDepositGuaranteeRelease": {
+            "type": "number",
+            "format": "double"
+          },
+          "recoveredFromAuditCorrection": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Update manual inputs used by tax computation columns."
+      },
+      "Declaration.Application.DTOs.Declarations.SectionDTOs.CapitalLedgerEntryResponse": {
+        "type": "object",
+        "properties": {
+          "openingBalance": {
+            "type": "number",
+            "format": "double"
+          },
+          "increase": {
+            "type": "number",
+            "format": "double"
+          },
+          "decrease": {
+            "type": "number",
+            "format": "double"
+          },
+          "closingBalance": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Capital ledger entry with computed closing balance."
+      },
+      "Declaration.Application.DTOs.Declarations.SectionDTOs.ExcessRepresentationExpenseResponse": {
+        "type": "object",
+        "properties": {
+          "actualRepresentationExpense": {
+            "type": "number",
+            "format": "double"
+          },
+          "annualSalaryFund": {
+            "type": "number",
+            "format": "double"
+          },
+          "annualRevenue": {
+            "type": "number",
+            "format": "double"
+          },
+          "allowedLimit": {
+            "type": "number",
+            "format": "double"
+          },
+          "excessAmount": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Excess representation expense section values."
+      },
+      "Declaration.Application.DTOs.Declarations.SectionDTOs.FreeSupplyAndShortagesResponse": {
+        "type": "object",
+        "properties": {
+          "inventoryShortage": {
+            "type": "number",
+            "format": "double"
+          },
+          "otherFreeSupply": {
+            "type": "number",
+            "format": "double"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Free supply and shortages section values."
+      },
+      "Declaration.Application.DTOs.Declarations.SectionDTOs.GamblingTaxComputationResponse": {
+        "type": "object",
+        "properties": {
+          "onlineCasino_ForeignPlayerStakesMinusWinnings": {
+            "type": "number",
+            "format": "double"
+          },
+          "onlineTotalizator_DomesticStakes": {
+            "type": "number",
+            "format": "double"
+          },
+          "machineSalon_StakesMinusWinnings": {
+            "type": "number",
+            "format": "double"
+          },
+          "onlineCasino_ForeignPlayerNet": {
+            "type": "number",
+            "format": "double"
+          },
+          "onlineTotalizator_ForeignPlayerNet": {
+            "type": "number",
+            "format": "double"
+          },
+          "taxableBase": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Gambling tax computation section values."
+      },
+      "Declaration.Application.DTOs.Declarations.SectionDTOs.LoanAndCapitalLedgerResponse": {
+        "type": "object",
+        "properties": {
+          "loansGranted": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.LoanLedgerEntryResponse"
+          },
+          "loansReceived": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.LoanLedgerEntryResponse"
+          },
+          "companyCapital": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.CapitalLedgerEntryResponse"
+          },
+          "capitalInOtherCompany": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.SectionDTOs.CapitalLedgerEntryResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Loan and capital ledger section values."
+      },
+      "Declaration.Application.DTOs.Declarations.SectionDTOs.LoanLedgerEntryResponse": {
+        "type": "object",
+        "properties": {
+          "openingBalance": {
+            "type": "number",
+            "format": "double"
+          },
+          "increase": {
+            "type": "number",
+            "format": "double"
+          },
+          "increaseFromRevaluation": {
+            "type": "number",
+            "format": "double"
+          },
+          "decrease": {
+            "type": "number",
+            "format": "double"
+          },
+          "decreaseFromRevaluation": {
+            "type": "number",
+            "format": "double"
+          },
+          "closingBalance": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Loan ledger entry with computed closing balance."
+      },
+      "Declaration.Application.DTOs.Declarations.SectionDTOs.NonBusinessExpensesResponse": {
+        "type": "object",
+        "properties": {
+          "undocumentedExpense": {
+            "type": "number",
+            "format": "double"
+          },
+          "expenseWithoutBusinessPurpose": {
+            "type": "number",
+            "format": "double"
+          },
+          "otherNonBusinessExpense": {
+            "type": "number",
+            "format": "double"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Non-business expenses section values."
+      },
+      "Declaration.Application.DTOs.Declarations.SectionDTOs.OldSystemTaxCreditCorrectionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "correctedPeriodMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "correctedPeriodYear": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "previouslyClaimed_Line25_1": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousPeriod_Line16_1_1": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Old system tax credit correction item."
+      },
+      "Declaration.Application.DTOs.Declarations.SectionDTOs.OldSystemTaxCreditResponse": {
+        "type": "object",
+        "properties": {
+          "paidTax_2008_2017": {
+            "type": "number",
+            "format": "double"
+          },
+          "netProfit_2008_2017": {
+            "type": "number",
+            "format": "double"
+          },
+          "transferredShares": {
+            "type": "number",
+            "format": "double"
+          },
+          "creditableAmount": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Old system tax credit section values."
+      },
+      "Declaration.Application.DTOs.Declarations.SectionDTOs.PaymentsToExemptPartiesResponse": {
+        "type": "object",
+        "properties": {
+          "debtSecurityPurchaseFromExemptParty": {
+            "type": "number",
+            "format": "double"
+          },
+          "penaltyPaidToExemptParty": {
+            "type": "number",
+            "format": "double"
+          },
+          "advancePaidToExemptParty": {
+            "type": "number",
+            "format": "double"
+          },
+          "loanOrClaimAcquisitionFromExemptParty": {
+            "type": "number",
+            "format": "double"
+          },
+          "claimTransferLossToExemptParty": {
+            "type": "number",
+            "format": "double"
+          },
+          "capitalContributionOrSharePurchaseInNonResident": {
+            "type": "number",
+            "format": "double"
+          },
+          "loanToIndividualOrNonResidentPartner": {
+            "type": "number",
+            "format": "double"
+          },
+          "bankLoanToQualifyingPartner": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Payments to exempt parties section values."
+      },
+      "Declaration.Application.DTOs.Declarations.SectionDTOs.ProfitDistributionResponse": {
+        "type": "object",
+        "properties": {
+          "dividendFromPreReformEarnings": {
+            "type": "number",
+            "format": "double"
+          },
+          "dividendAfterSpecialStatusLoss": {
+            "type": "number",
+            "format": "double"
+          },
+          "dividendFromInternationalCompanyStatus": {
+            "type": "number",
+            "format": "double"
+          },
+          "dividendFromInvestmentCompanyToNonResident": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalDividend": {
+            "type": "number",
+            "format": "double"
+          },
+          "permanentEstablishmentProfitWithdrawal": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalDistributed": {
+            "type": "number",
+            "format": "double"
+          },
+          "tP_RelatedParty_MarketPriceExceedsRevenue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "tP_RelatedParty_ExpenseExceedsMarketPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "tP_ExemptParty_MarketPriceExceedsRevenue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "tP_ExemptParty_ExpenseExceedsMarketPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "tP_ControlledTransactionCorrection": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "transferPricingTotal": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Profit distribution section values."
+      },
+      "Declaration.Application.DTOs.Declarations.SectionDTOs.TaxComputationResponse": {
+        "type": "object",
+        "properties": {
+          "totalTaxableBase": {
+            "type": "number",
+            "format": "double"
+          },
+          "exemptDistributions": {
+            "type": "number",
+            "format": "double"
+          },
+          "netTaxableAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "taxRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "grossTaxLiability": {
+            "type": "number",
+            "format": "double"
+          },
+          "creditFromOldSystem": {
+            "type": "number",
+            "format": "double"
+          },
+          "creditFromForeignTax": {
+            "type": "number",
+            "format": "double"
+          },
+          "creditFromArticle309": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalCredits": {
+            "type": "number",
+            "format": "double"
+          },
+          "taxAfterCredits": {
+            "type": "number",
+            "format": "double"
+          },
+          "recoveredFromSecurityOrClaimSale": {
+            "type": "number",
+            "format": "double"
+          },
+          "recoveredFromLoanOrAdvanceReturn": {
+            "type": "number",
+            "format": "double"
+          },
+          "recoveredFromDepositGuaranteeRelease": {
+            "type": "number",
+            "format": "double"
+          },
+          "recoveredFromAuditCorrection": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalTaxReduction": {
+            "type": "number",
+            "format": "double"
+          },
+          "taxDue": {
+            "type": "number",
+            "format": "double"
+          },
+          "taxRefund": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Final tax computation values."
+      },
+      "Declaration.Application.DTOs.Declarations.UpdateExcessRepresentationExpenseRequest": {
+        "type": "object",
+        "properties": {
+          "actualRepresentationExpense": {
+            "type": "number",
+            "format": "double"
+          },
+          "annualSalaryFund": {
+            "type": "number",
+            "format": "double"
+          },
+          "annualRevenue": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Update excess representation expense section."
+      },
+      "Declaration.Application.DTOs.Declarations.UpdateFreeSupplyAndShortagesRequest": {
+        "type": "object",
+        "properties": {
+          "inventoryAndFixedAssetShortage": {
+            "type": "number",
+            "format": "double"
+          },
+          "otherFreeSupplyOrCashTransfer": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Update free supply and shortages section."
+      },
+      "Declaration.Application.DTOs.Declarations.UpdateGamblingTaxComputationRequest": {
+        "type": "object",
+        "properties": {
+          "onlineCasino_ForeignPlayerStakesMinusWinnings": {
+            "type": "number",
+            "format": "double"
+          },
+          "onlineTotalizator_DomesticStakes": {
+            "type": "number",
+            "format": "double"
+          },
+          "machineSalon_StakesMinusWinnings": {
+            "type": "number",
+            "format": "double"
+          },
+          "onlineCasino_ForeignPlayerNet": {
+            "type": "number",
+            "format": "double"
+          },
+          "onlineTotalizator_ForeignPlayerNet": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Update gambling tax computation section."
+      },
+      "Declaration.Application.DTOs.Declarations.UpdateLoanAndCapitalLedgerRequest": {
+        "type": "object",
+        "properties": {
+          "loansGranted": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.LoanLedgerEntryRequest"
+          },
+          "loansReceived": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.LoanLedgerEntryRequest"
+          },
+          "companyCapital": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.CapitalLedgerEntryRequest"
+          },
+          "capitalInOtherCompany": {
+            "$ref": "#/components/schemas/Declaration.Application.DTOs.Declarations.CapitalLedgerEntryRequest"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Update loan and capital ledger section."
+      },
+      "Declaration.Application.DTOs.Declarations.UpdateNonBusinessExpensesRequest": {
+        "type": "object",
+        "properties": {
+          "undocumentedExpense": {
+            "type": "number",
+            "format": "double"
+          },
+          "expenseWithoutBusinessPurpose": {
+            "type": "number",
+            "format": "double"
+          },
+          "otherNonBusinessExpense": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Update non-business expenses section."
+      },
+      "Declaration.Application.DTOs.Declarations.UpdateOldSystemTaxCreditRequest": {
+        "type": "object",
+        "properties": {
+          "taxPaidInOldSystem": {
+            "type": "number",
+            "format": "double"
+          },
+          "netProfitInOldSystem": {
+            "type": "number",
+            "format": "double"
+          },
+          "sharesTransferredInLieuOfDividend": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Update old system tax credit section."
+      },
+      "Declaration.Application.DTOs.Declarations.UpdatePaymentsToExemptPartiesRequest": {
+        "type": "object",
+        "properties": {
+          "debtSecurityPurchaseFromExemptParty": {
+            "type": "number",
+            "format": "double"
+          },
+          "penaltyPaidToExemptParty": {
+            "type": "number",
+            "format": "double"
+          },
+          "advancePaidToExemptParty": {
+            "type": "number",
+            "format": "double"
+          },
+          "loanOrClaimAcquisitionFromExemptParty": {
+            "type": "number",
+            "format": "double"
+          },
+          "claimTransferLossToExemptParty": {
+            "type": "number",
+            "format": "double"
+          },
+          "capitalContributionOrSharePurchaseInNonResident": {
+            "type": "number",
+            "format": "double"
+          },
+          "loanToIndividualOrNonResidentPartner": {
+            "type": "number",
+            "format": "double"
+          },
+          "bankLoanToQualifyingPartner": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Update payments to exempt parties section."
+      },
+      "Declaration.Application.DTOs.Declarations.UpdateProfitDistributionRequest": {
+        "type": "object",
+        "properties": {
+          "dividendFromPreReformEarnings": {
+            "type": "number",
+            "format": "double"
+          },
+          "dividendAfterSpecialStatusLoss": {
+            "type": "number",
+            "format": "double"
+          },
+          "dividendFromInternationalCompanyStatus": {
+            "type": "number",
+            "format": "double"
+          },
+          "dividendFromInvestmentCompanyToNonResident": {
+            "type": "number",
+            "format": "double"
+          },
+          "permanentEstablishmentProfitWithdrawal": {
+            "type": "number",
+            "format": "double"
+          },
+          "tP_RelatedParty_MarketPriceExceedsRevenue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "tP_RelatedParty_ExpenseExceedsMarketPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "tP_ExemptParty_MarketPriceExceedsRevenue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "tP_ExemptParty_ExpenseExceedsMarketPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "tP_ControlledTransactionCorrection": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Update profit distribution section."
+      },
+      "Declaration.Application.DTOs.Errors.ApiErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "forbidden"
+          },
+          "message": {
+            "type": "string",
+            "example": "You do not have access to this company."
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "nullable": true
+            },
+            "nullable": true
+          },
+          "traceId": {
+            "type": "string",
+            "nullable": true,
+            "example": "00-abc-xyz-01"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Standard API error response."
+      },
+      "Declaration.Application.DTOs.Login.LoginResponse": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "Login token payload."
+          },
+          "expiresAtUtc": {
+            "type": "string",
+            "description": "UTC datetime in ISO-8601 format (yyyy-MM-ddTHH:mm:ssZ). Must end with 'Z' to indicate UTC. (UTC datetime in ISO-8601 format (yyyy-MM-ddTHH:mm:ssZ). Must end with 'Z' to indicate UTC.)",
+            "format": "date-time",
+            "example": "2026-04-15T09:00:00Z"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Declaration.Application.DTOs.LoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "User email address.",
+            "example": "dev@company.com"
+          },
+          "password": {
+            "type": "string",
+            "description": "User password.",
+            "example": "P@ssw0rd!"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Login request payload."
+      },
+      "Declaration.Domain.Enums.CompanyStatus": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "Declaration.Domain.Enums.CompanyTaxStatus": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "Declaration.Domain.Enums.DeclarationStatus": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "Microsoft.AspNetCore.Mvc.ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": { }
+      },
+      "Microsoft.AspNetCore.Mvc.ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "additionalProperties": { }
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "Paste JWT token only. Swagger will send: Bearer {token}",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

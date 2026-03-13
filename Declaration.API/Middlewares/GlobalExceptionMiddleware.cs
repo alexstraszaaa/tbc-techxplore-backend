@@ -74,6 +74,7 @@ namespace Declaration.API.Middlewares
                     status = StatusCodes.Status500InternalServerError;
                     response.Code = "internal_error";
                     response.Message = "Unexpected server error";
+                    _logger.LogError(ex, "Unhandled exception. TraceId: {TraceId}", ctx.TraceIdentifier);
                     break;
             }
 

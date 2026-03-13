@@ -22,40 +22,40 @@ namespace Declaration.Application.Interfaces.Services.Tax
          immediately reflect computed subtotals after saving
         */
 
-        Task<DeclarationDetailResponse> UpdateProfitDistributionAsync(
-            UpdateProfitDistributionRequest request, CancellationToken ct = default);
+        Task<DeclarationDetailResponse> UpdateProfitDistributionAsync(int declarationId, UpdateProfitDistributionRequest request, CancellationToken ct = default);
+
 
         Task<DeclarationDetailResponse> UpdateNonBusinessExpensesAsync(
-            UpdateNonBusinessExpensesRequest request, CancellationToken ct = default);
+            int declarationId, UpdateNonBusinessExpensesRequest request, CancellationToken ct = default);
 
         Task<DeclarationDetailResponse> UpdatePaymentsToExemptPartiesAsync(
-            UpdatePaymentsToExemptPartiesRequest request, CancellationToken ct = default);
+            int declarationId, UpdatePaymentsToExemptPartiesRequest request, CancellationToken ct = default);
 
         Task<DeclarationDetailResponse> UpdateFreeSupplyAndShortagesAsync(
-            UpdateFreeSupplyAndShortagesRequest request, CancellationToken ct = default);
+            int declarationId, UpdateFreeSupplyAndShortagesRequest request, CancellationToken ct = default);
 
         Task<DeclarationDetailResponse> UpdateExcessRepresentationExpenseAsync(
-            UpdateExcessRepresentationExpenseRequest request, CancellationToken ct = default);
+            int declarationId, UpdateExcessRepresentationExpenseRequest request, CancellationToken ct = default);
 
         Task<DeclarationDetailResponse> UpdateLoanAndCapitalLedgerAsync(
-            UpdateLoanAndCapitalLedgerRequest request, CancellationToken ct = default);
+            int declarationId, UpdateLoanAndCapitalLedgerRequest request, CancellationToken ct = default);
 
         // Optional sections
         Task<DeclarationDetailResponse> UpdateOldSystemTaxCreditAsync(
-            UpdateOldSystemTaxCreditRequest request, CancellationToken ct = default);
+            int declarationId, UpdateOldSystemTaxCreditRequest request, CancellationToken ct = default);
 
         Task<DeclarationDetailResponse> AddOldSystemTaxCreditCorrectionAsync(
-            AddOldSystemTaxCreditCorrectionRequest request, CancellationToken ct = default);
+            int declarationId, AddOldSystemTaxCreditCorrectionRequest request, CancellationToken ct = default);
 
         Task<DeclarationDetailResponse> RemoveOldSystemTaxCreditCorrectionAsync(
             int declarationId, int correctionId, CancellationToken ct = default);
 
         Task<DeclarationDetailResponse> UpdateGamblingTaxComputationAsync(
-            UpdateGamblingTaxComputationRequest request, CancellationToken ct = default);
+            int declarationId, UpdateGamblingTaxComputationRequest request, CancellationToken ct = default);
 
         // Manual inputs for Col.22, 25.2, 27.x...
         Task<DeclarationDetailResponse> UpdateManualTaxInputsAsync(
-            UpdateTaxComputationManualInputsRequest request, CancellationToken ct = default);
+            int declarationId, UpdateTaxComputationManualInputsRequest request, CancellationToken ct = default);
 
         // Calculation
         // Triggers DeclarationCalculationService, saves result, returns full detail
