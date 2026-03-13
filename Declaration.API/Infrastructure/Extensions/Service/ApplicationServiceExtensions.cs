@@ -13,7 +13,8 @@ using Declaration.Application.Services.External;
 using Declaration.Application.Services.Logging;
 using Declaration.Application.Services.MockServices.Banking;
 using Declaration.Infrastructure;
-using Declaration.Infrastructure.Integrations.Mocks;
+using Declaration.Infrastructure.Integrations.Mocks.RsGe;
+using Declaration.Infrastructure.Integrations.Mocks.Tbc;
 using Declaration.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authorization;
 

@@ -12,6 +12,8 @@ using Declaration.Domain.Entity.Attachments.Appendix1;
 using Declaration.Domain.Entity.Attachments.Appendix1.Part5;
 using Declaration.Domain.Entity.Attachments.Appendix3;
 using Declaration.Domain.Enums;
+using System.ComponentModel.Design;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Declaration.Application.Services.Declaration
 {
@@ -386,6 +388,7 @@ namespace Declaration.Application.Services.Declaration
             var annualRevenue = await _bankingData.ExtractAnnualRevenueAsync(declaration.CompanyId, declaration.Year, ct);
             var annualSalary = await _bankingData.ExtractAnnualSalaryFundAsync(declaration.CompanyId, declaration.Year, ct);
             var actualRep = await _bankingData.ExtractActualRepresentationExpenseAsync(declaration.CompanyId, declaration.Year, ct);
+            var nonBusiness = await _bankingData.ExtractNonBusinessExpensesAsync(declaration.CompanyId, declaration.Month, declaration.Year, ct);
 
 
             await Task.WhenAll(profitTask, paymentsTask, ledgerTask);
@@ -407,6 +410,11 @@ namespace Declaration.Application.Services.Declaration
             if (ledger is not null)
             {
                 await UpdateLoanAndCapitalLedgerAsync(declarationId, ledger, ct);
+            }
+
+            if (nonBusiness is not null)
+            {
+                await UpdateNonBusinessExpensesAsync(declaration.Id, nonBusiness, ct);
             }
 
             if (annualRevenue is not null || annualSalary is not null || actualRep is not null)
