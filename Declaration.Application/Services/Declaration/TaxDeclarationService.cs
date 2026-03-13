@@ -383,6 +383,11 @@ namespace Declaration.Application.Services.Declaration
             var ledgerTask = _bankingData.ExtractLoanAndCapitalLedgerAsync(
                 declaration.CompanyId, declaration.Month, declaration.Year, ct);
 
+            var annualRevenue = await _bankingData.ExtractAnnualRevenueAsync(declaration.CompanyId, declaration.Year, ct);
+            var annualSalary = await _bankingData.ExtractAnnualSalaryFundAsync(declaration.CompanyId, declaration.Year, ct);
+            var actualRep = await _bankingData.ExtractActualRepresentationExpenseAsync(declaration.CompanyId, declaration.Year, ct);
+
+
             await Task.WhenAll(profitTask, paymentsTask, ledgerTask);
 
             var profit = await profitTask;
@@ -402,6 +407,18 @@ namespace Declaration.Application.Services.Declaration
             if (ledger is not null)
             {
                 await UpdateLoanAndCapitalLedgerAsync(declarationId, ledger, ct);
+            }
+
+            if (annualRevenue is not null || annualSalary is not null || actualRep is not null)
+            {
+                var cur = declaration.ExcessRepresentationExpense!;
+                await UpdateExcessRepresentationExpenseAsync(
+                    declarationId,
+                    new UpdateExcessRepresentationExpenseRequest(
+                        ActualRepresentationExpense: actualRep ?? cur.ActualRepresentationExpense,
+                        AnnualSalaryFund: annualSalary ?? cur.AnnualSalaryFund,
+                        AnnualRevenue: annualRevenue ?? cur.AnnualRevenue),
+                    ct);
             }
 
             return await GetByIdAsync(declarationId, ct)

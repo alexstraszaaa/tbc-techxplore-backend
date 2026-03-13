@@ -1,5 +1,6 @@
 using Declaration.Application.Interfaces.Access;
 using Declaration.Application.Interfaces.Banking;
+using Declaration.Application.Interfaces.External;
 using Declaration.Application.Interfaces.Repositories;
 using Declaration.Application.Interfaces.Services.Company;
 using Declaration.Application.Interfaces.Services.Declaration;
@@ -10,6 +11,7 @@ using Declaration.Application.Services.Declaration;
 using Declaration.Application.Services.External;
 using Declaration.Application.Services.MockServices.Banking;
 using Declaration.Infrastructure;
+using Declaration.Infrastructure.Integrations.Mocks;
 using Declaration.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authorization;
 
@@ -28,8 +30,12 @@ namespace Declaration.API.Infrastructure.Extensions.Service
             services.AddScoped<ITaxDeclarationService, TaxDeclarationService>();
             services.AddScoped<ICompanyService, CompanyService>();
 
-            services.AddScoped<IBankingDataService, MockBankingDataService>();
             services.AddHttpClient<ITaxpayerLookupService, RsGeTaxpayerLookupService>();
+
+            services.AddScoped<IRsPrefillClient, MockRsPrefillClient>();
+            services.AddScoped<ITbcPrefillClient, MockTbcPrefillClient>();
+            services.AddScoped<IBankingDataService, MockBankingDataService>();
+
 
             return services;
         }
