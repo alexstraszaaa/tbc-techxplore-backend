@@ -7,6 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Hangfire.AspNetCore" Version="1.8.23" />
+    <PackageReference Include="Hangfire.Core" Version="1.8.23" />
+    <PackageReference Include="Hangfire.SqlServer" Version="1.8.23" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Declaration.Application\Declaration.Application.csproj" />
     <ProjectReference Include="..\Declaration.Persistence\Declaration.Persistence.csproj" />
   </ItemGroup>

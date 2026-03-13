@@ -1,118 +1,294 @@
-# team14-backend
+# Georgian Profit Tax Declaration Service
 
-## Swagger/OpenAPI for Frontend
+## Problem Statement
 
-Use this flow to generate and share a contract with frontend developers.
+Georgian legal entities are required to file monthly profit tax declarations with the Revenue Service (rs.ge) by the **15th of each following month**. This process is largely manual — accountants must gather transaction data from bank statements, categorize expenses, compute tax under Georgia's Estonian-model profit tax system, and submit the declaration through the rs.ge portal.
 
-1. Start the API:
+This service automates that pipeline by:
 
-```powershell
-cd .\Declaration.API
-dotnet run
-```
+- Pulling transaction and statement data from **TBC Bank Open Banking API**
+- Looking up taxpayer information from the **rs.ge Public Info API**
+- Retrieving waybill data from the **rs.ge Waybill SOAP Service**
+- Auto-categorizing transactions into declaration sections
+- Computing profit tax using Georgian tax law formulas
+- Supporting scheduled automation via Hangfire so declarations are prepared and optionally submitted without manual intervention
 
-2. Open interactive docs:
+---
 
-- `http://localhost:5231/docs`
+## Georgian Tax Law Context
 
-3. Share raw OpenAPI JSON:
+Georgia adopted the **Estonian model of profit tax** in 2017. Key rules:
 
-- `http://localhost:5231/docs/v1/openapi.json`
+- Tax is triggered only when profit **leaves** the company (distribution, not accrual)
+- Standard rate: **15%** — applied as `amount × 15/85` on the gross distribution
+- International/Virtual Zone companies: **5%** — applied as `amount × 5/95`
+- Free Industrial Zone companies: **0%**
+- Declaration period: **monthly**, due by the **15th of the following month**
 
-4. Export to a file:
+---
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\export-openapi.ps1 -BaseUrl http://localhost:5231 -DocumentName v1 -OutputPath .\openapi.json
-```
-
-If you need Swagger in non-development environments, set `Swagger__Enabled=true`.
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Architecture
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/tbc-techxplore-team14/team14-backend.git
-git branch -M main
-git push -uf origin main
+Solution
+├── Domain                  # Entities, enums — no EF or framework dependencies
+├── Application             # Services, DTOs, interfaces, validators
+├── Infrastructure          # EF Core, repositories, external API clients
+└── WebApi                  # Controllers, middleware, auth, Hangfire
 ```
 
-## Integrate with your tools
+### Key Domain Entities
 
-* [Set up project integrations](https://gitlab.com/tbc-techxplore-team14/team14-backend/-/settings/integrations)
+| Entity                        | Purpose                                                       |
+| ----------------------------- | ------------------------------------------------------------- |
+| `Company`                     | Registered Georgian legal entity with TIN and tax status      |
+| `TaxDeclaration`              | Monthly declaration with period (month/year) and status       |
+| `ProfitDistribution`          | Section III სტ.16–18 — dividend and profit withdrawal data    |
+| `NonBusinessExpenses`         | Section III სტ.19 — undocumented and non-business expenses    |
+| `PaymentsToExemptParties`     | Section III სტ.20 — payments to exempt counterparties         |
+| `FreeSupplyAndShortages`      | Section III სტ.21 — inventory shortages and free supply       |
+| `ExcessRepresentationExpense` | Section III სტ.25 — representation expense over allowed limit |
+| `LoanAndCapitalLedger`        | Section III სტ.26 — loan and capital movement tracking        |
+| `TaxComputation`              | Section III სტ.28–29 — final tax liability calculation        |
+| `UserAutomationSettings`      | Per-user, per-company automation schedule and preferences     |
 
-## Collaborate with your team
+---
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## External APIs Used
 
-## Test and Deploy
+### 1. rs.ge Public Taxpayer Info API
 
-Use the built-in continuous integration in GitLab.
+**Base URL:** `https://xdata.rs.ge/TaxPayer`
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+| Method | Endpoint        | Purpose                                                           |
+| ------ | --------------- | ----------------------------------------------------------------- |
+| `POST` | `/RSPublicInfo` | Look up company name, status, VAT registration, tax regime by TIN |
 
-***
+**Request:**
 
-# Editing this README
+```json
+{ "IdentCode": "204854595" }
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+**Response fields used:**
 
-## Suggestions for a good README
+| Field               | Maps To                                                       |
+| ------------------- | ------------------------------------------------------------- |
+| `FullName`          | `Company.Name`                                                |
+| `RegisteredSubject` | Legal entity type (შპს, სს, etc.)                             |
+| `Status`            | `Company.Status`                                              |
+| `AdditionalStatus`  | `Company.TaxStatus` (VirtualZone, InternationalCompany, etc.) |
+| `NonResident`       | Used to set `CompanyStatus.NonResidentPermanentEstablishment` |
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+---
 
-## Name
-Choose a self-explaining name for your project.
+### 2. rs.ge Waybill SOAP Service
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+**WSDL:** `https://services.rs.ge/WayBillService/WayBillService.asmx`
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+| Method               | Purpose                                              | Declaration Use                                           |
+| -------------------- | ---------------------------------------------------- | --------------------------------------------------------- |
+| `get_waybills`       | Seller's issued waybills for a period                | `FreeSupplyAndShortages` — cancelled waybills = shortages |
+| `get_buyer_waybills` | Received waybills                                    | Cross-check `NonBusinessExpenses`                         |
+| `get_waybills_v1`    | Both sides filtered by update date (max 3-day range) | Reconciliation                                            |
+| `get_name_from_tin`  | Counterparty name lookup by TIN                      | Transaction categorization enrichment                     |
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+**Waybill status codes used:**
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+| Status | Meaning             | Usage                                                                  |
+| ------ | ------------------- | ---------------------------------------------------------------------- |
+| `1`    | Active (in transit) | Outstanding receivables → `LoanAndCapitalLedger`                       |
+| `2`    | Closed (delivered)  | Normal completed sale                                                  |
+| `-2`   | Cancelled           | Goods left but not received → `FreeSupplyAndShortages.otherFreeSupply` |
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+**Test credentials:**
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```
+user: tbilisi / password: 123456 / TIN: 206322102
+user: satesto2 / password: 123456 / TIN: 12345678910
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+---
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### 3. TBC Bank Open Banking API (AIS)
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+**Base URL:** `https://api.tbcbank.ge/v1`
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+**OAuth 2.0 flow:** Authorization Code Grant
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+| Endpoint                          | Purpose                               | Declaration Use                                     |
+| --------------------------------- | ------------------------------------- | --------------------------------------------------- |
+| `GET /accounts`                   | List company bank accounts            | Identify account IDs                                |
+| `GET /accounts/{id}/transactions` | Transaction history with counterparty | Categorize expenses and income                      |
+| `POST /GetAccountStatement`       | Aggregated period summary             | Revenue, salary fund, loan balances                 |
+| `GET /cards/{id}/transactions`    | Business card spending                | `NonBusinessExpenses.expenseWithoutBusinessPurpose` |
+| `GET /exchange-rates/commercial`  | GEL exchange rates                    | Foreign currency → GEL conversion                   |
 
-## License
-For open source projects, say how it is licensed.
+**Transaction categorization logic:**
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+| Transaction Flag                 | Maps To                                                         |
+| -------------------------------- | --------------------------------------------------------------- |
+| `OUT` + `IsDividend`             | `ProfitDistribution.dividendFromInvestmentCompanyToNonResident` |
+| `OUT` + `IsAdvanceToIndividual`  | `PaymentsToExemptParties.advancePaidToExemptParty`              |
+| `OUT` + `IsLoanToIndividual`     | `PaymentsToExemptParties.claimTransferLossToExemptParty`        |
+| `OUT` + `IsRepresentation`       | `ExcessRepresentationExpense.actualRepresentationExpense`       |
+| `OUT` + `IsSalary`               | `ExcessRepresentationExpense.annualSalaryFund`                  |
+| `OUT` + no VAT + not categorized | `NonBusinessExpenses.undocumentedExpense`                       |
+| `IN` all                         | `ExcessRepresentationExpense.annualRevenue`                     |
+| Statement `CreditSum`            | `LoanAndCapitalLedger.loansReceived.increase`                   |
+| Statement `DebitSum`             | `LoanAndCapitalLedger.loansReceived.decrease`                   |
+
+---
+
+## API Endpoints
+
+### Companies
+
+| Method | Endpoint                     | Description                                            |
+| ------ | ---------------------------- | ------------------------------------------------------ |
+| `POST` | `/api/companies/seed`        | Register company from TIN — auto-fills name from rs.ge |
+| `GET`  | `/api/companies/{companyId}` | Get company details                                    |
+| `GET`  | `/api/companies`             | List all companies                                     |
+
+### Declarations
+
+Base route: `/api/companies/{companyId}/declarations`
+
+| Method   | Endpoint                  | Description                                             |
+| -------- | ------------------------- | ------------------------------------------------------- |
+| `POST`   | `/`                       | Create new declaration for a period                     |
+| `GET`    | `/{id}`                   | Get full declaration with all sections                  |
+| `GET`    | `/`                       | List declarations for company                           |
+| `DELETE` | `/{id}`                   | Delete draft declaration                                |
+| `POST`   | `/{id}/prefill-from-bank` | Auto-fill all sections from TBC + rs.ge, then calculate |
+| `POST`   | `/{id}/calculate`         | Recalculate tax (use after manual corrections)          |
+| `POST`   | `/{id}/submit`            | Submit declaration (sets status = Submitted)            |
+
+### Section Update Endpoints
+
+| Method | Endpoint                                  |
+| ------ | ----------------------------------------- |
+| `PUT`  | `/{id}/profit-distribution`               |
+| `PUT`  | `/{id}/non-business-expenses`             |
+| `PUT`  | `/{id}/payments-to-exempt-parties`        |
+| `PUT`  | `/{id}/free-supply-and-shortages`         |
+| `PUT`  | `/{id}/excess-representation-expense`     |
+| `PUT`  | `/{id}/loan-and-capital-ledger`           |
+| `PUT`  | `/{id}/tax-computation/manual-inputs`     |
+| `PUT`  | `/{id}/old-system-tax-credit`             |
+| `POST` | `/{id}/old-system-tax-credit-corrections` |
+| `PUT`  | `/{id}/audit-based-tax-reduction`         |
+| `PUT`  | `/{id}/gambling-tax-computation`          |
+
+### Automation Settings
+
+| Method | Endpoint                                         | Description                             |
+| ------ | ------------------------------------------------ | --------------------------------------- |
+| `GET`  | `/api/companies/{companyId}/automation-settings` | Get automation preferences              |
+| `PUT`  | `/api/companies/{companyId}/automation-settings` | Create or update automation preferences |
+
+---
+
+## Recommended Declaration Flow
+
+### Manual flow
+
+```
+POST /companies/seed                    → register company (rs.ge lookup)
+POST /declarations                      → create for current period
+POST /declarations/{id}/prefill-from-bank → auto-fill + calculate
+  (optional) PUT section endpoints      → correct any values
+  (optional) POST /calculate            → recalculate after corrections
+POST /declarations/{id}/submit          → done
+```
+
+### Automated flow (Hangfire)
+
+```
+User sets AutoPrefillEnabled=true, AutoPrefillDayOfMonth=2
+
+Every month on the 2nd at 08:00 UTC:
+  → Hangfire creates declaration for previous month
+  → Prefills from TBC + rs.ge
+  → Calculates tax
+  → Stops for user review (AutoSubmitEnabled=false by default)
+
+User reviews before 15th deadline → submits manually
+```
+
+---
+
+## Fields Auto-Filled vs Manual
+
+### Auto-filled by prefill-from-bank
+
+| Field                                                           | Source                             |
+| --------------------------------------------------------------- | ---------------------------------- |
+| `profitDistribution.dividendFromInvestmentCompanyToNonResident` | TBC — dividend transactions        |
+| `paymentsToExemptParties.advancePaidToExemptParty`              | TBC — advance transactions         |
+| `paymentsToExemptParties.claimTransferLossToExemptParty`        | TBC — loan transactions            |
+| `nonBusinessExpenses.undocumentedExpense`                       | TBC — unflagged OUT transactions   |
+| `excessRepresentationExpense.actualRepresentationExpense`       | TBC — representation transactions  |
+| `excessRepresentationExpense.annualSalaryFund`                  | TBC — salary transactions (annual) |
+| `excessRepresentationExpense.annualRevenue`                     | TBC — IN transactions (annual)     |
+| `loanAndCapitalLedger` (all balances)                           | TBC — account statement            |
+| `freeSupplyAndShortages.otherFreeSupply`                        | rs.ge — cancelled waybills         |
+
+### Always manual (cannot be derived from any API)
+
+| Field                                               | Reason                                  |
+| --------------------------------------------------- | --------------------------------------- |
+| `freeSupplyAndShortages.inventoryShortage`          | Physical inventory count required       |
+| `nonBusinessExpenses.expenseWithoutBusinessPurpose` | Accountant judgment                     |
+| `nonBusinessExpenses.otherNonBusinessExpense`       | Accountant judgment                     |
+| `taxComputation.exemptDistributions`                | Accountant knowledge of exempt earnings |
+| `taxComputation.creditFromForeignTax`               | Foreign tax certificates required       |
+| `taxComputation.creditFromArticle309`               | Pre-2017 legacy credit data             |
+
+> For a standard Georgian service company all manual fields are typically 0, making the flow fully automated.
+
+## Tech Stack
+
+| Layer           | Technology                             |
+| --------------- | -------------------------------------- |
+| Runtime         | .NET 8, ASP.NET Core                   |
+| ORM             | Entity Framework Core 8 + SQL Server   |
+| Auth            | ASP.NET Core Identity + JWT Bearer     |
+| Validation      | FluentValidation                       |
+| Mapping         | Mapster                                |
+| Background Jobs | Hangfire + Hangfire.SqlServer          |
+| HTTP Client     | `HttpClient` with `IHttpClientFactory` |
+| SOAP Client     | Raw `HttpClient` + XML parsing         |
+| Logging         | Microsoft.Extensions.Logging           |
+
+---
+
+## Setup
+
+```bash
+# 1. Clone and restore
+dotnet restore
+
+# 2. Set connection string in appsettings.json
+"ConnectionStrings": {
+  "DefaultConnection": "Server=...;Database=DeclarationDb;..."
+}
+
+# 3. Run migrations
+dotnet ef database update --project Infrastructure --startup-project WebApi
+
+# 4. Run
+dotnet run --project WebApi
+```
+
+**Hangfire dashboard:** `https://localhost:7089/hangfire`
+
+---
+
+## Environment Notes
+
+- `MockTbcBankClient` — simulates TBC AIS with realistic Georgian transaction data
+- `MockRsGeWaybillClient` — simulates rs.ge waybill responses
+- `MockTaxpayerLookupService` — can be swapped back if rs.ge API is unreachable
+- Real TBC OAuth requires `client_id` and `client_secret` from TBC Developer Portal
+- Real SOAP calls to rs.ge Waybill Service require registered service user credentials
