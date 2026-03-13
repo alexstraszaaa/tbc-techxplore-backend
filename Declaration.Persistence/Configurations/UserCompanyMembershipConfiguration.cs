@@ -10,7 +10,7 @@ namespace Declaration.Persistence.Configurations
         {
             builder.HasKey(x => x.Id);
             builder.HasIndex(x => new { x.UserId, x.CompanyId }).IsUnique();
-            builder.Property(x => x.Role).HasConversion<string>();
+            //builder.Property(x => x.Role).HasConversion<string>();
         }
     }
 }

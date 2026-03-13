@@ -10,5 +10,7 @@ namespace Declaration.Application.Interfaces.Repositories
         //Task AddAsync(Company company, CancellationToken ct = default);
         Task<IReadOnlyList<Company>> GetAllAsync(CancellationToken ct = default);
         //Task UpdateAsync(Company company, CancellationToken ct = default);
+        Task<bool> ExistsByTinAsync(string tin, CancellationToken ct = default);
+        Task AddAsync(Company company, CancellationToken ct = default);
     }
 }

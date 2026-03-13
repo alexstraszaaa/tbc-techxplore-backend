@@ -108,9 +108,9 @@ namespace Declaration.Application.Services.Declaration
         // Section updates
 
         public async Task<DeclarationDetailResponse> UpdateProfitDistributionAsync(
-            UpdateProfitDistributionRequest request, CancellationToken ct = default)
+            int declarationId, UpdateProfitDistributionRequest request, CancellationToken ct = default)
         {
-            var declaration = await LoadOrThrowAsync(request.DeclarationId, ct);
+            var declaration = await LoadOrThrowAsync(declarationId, ct);
 
             var section = declaration.ProfitDistribution!;
             section.DividendFromPreReformEarnings = request.DividendFromPreReformEarnings;
@@ -129,9 +129,9 @@ namespace Declaration.Application.Services.Declaration
         }
 
         public async Task<DeclarationDetailResponse> UpdateNonBusinessExpensesAsync(
-            UpdateNonBusinessExpensesRequest request, CancellationToken ct = default)
+            int declarationId, UpdateNonBusinessExpensesRequest request, CancellationToken ct = default)
         {
-            var declaration = await LoadOrThrowAsync(request.DeclarationId, ct);
+            var declaration = await LoadOrThrowAsync(declarationId, ct);
 
             var section = declaration.NonBusinessExpenses!;
             section.UndocumentedExpense = request.UndocumentedExpense;
@@ -143,9 +143,9 @@ namespace Declaration.Application.Services.Declaration
         }
 
         public async Task<DeclarationDetailResponse> UpdatePaymentsToExemptPartiesAsync(
-            UpdatePaymentsToExemptPartiesRequest request, CancellationToken ct = default)
+            int declarationId, UpdatePaymentsToExemptPartiesRequest request, CancellationToken ct = default)
         {
-            var declaration = await LoadOrThrowAsync(request.DeclarationId, ct);
+            var declaration = await LoadOrThrowAsync(declarationId, ct);
 
             var section = declaration.PaymentsToExemptParties!;
             section.DebtSecurityPurchaseFromExemptParty = request.DebtSecurityPurchaseFromExemptParty;
@@ -162,9 +162,9 @@ namespace Declaration.Application.Services.Declaration
         }
 
         public async Task<DeclarationDetailResponse> UpdateFreeSupplyAndShortagesAsync(
-        UpdateFreeSupplyAndShortagesRequest request, CancellationToken ct = default)
+        int declarationId, UpdateFreeSupplyAndShortagesRequest request, CancellationToken ct = default)
         {
-            var declaration = await LoadOrThrowAsync(request.DeclarationId, ct);
+            var declaration = await LoadOrThrowAsync(declarationId, ct);
 
             declaration.FreeSupplyAndShortages!.InventoryAndFixedAssetShortage = request.InventoryAndFixedAssetShortage;
             declaration.FreeSupplyAndShortages!.OtherFreeSupplyOrCashTransfer = request.OtherFreeSupplyOrCashTransfer;
@@ -174,7 +174,7 @@ namespace Declaration.Application.Services.Declaration
         }
 
         public async Task<DeclarationDetailResponse> UpdateExcessRepresentationExpenseAsync(
-            UpdateExcessRepresentationExpenseRequest request, CancellationToken ct = default)
+            int declarationId, UpdateExcessRepresentationExpenseRequest request, CancellationToken ct = default)
         {
             // salary fund or revenue must be positive if expense exists
             if (request.ActualRepresentationExpense > 0 &&
@@ -185,7 +185,7 @@ namespace Declaration.Application.Services.Declaration
                     "AnnualSalaryFund or AnnualRevenue must be provided when representation expense exists.");
             }
 
-            var declaration = await LoadOrThrowAsync(request.DeclarationId, ct);
+            var declaration = await LoadOrThrowAsync(declarationId, ct);
 
             declaration.ExcessRepresentationExpense!.ActualRepresentationExpense = request.ActualRepresentationExpense;
             declaration.ExcessRepresentationExpense!.AnnualSalaryFund = request.AnnualSalaryFund;
@@ -196,9 +196,9 @@ namespace Declaration.Application.Services.Declaration
         }
 
         public async Task<DeclarationDetailResponse> UpdateLoanAndCapitalLedgerAsync(
-            UpdateLoanAndCapitalLedgerRequest request, CancellationToken ct = default)
+            int declarationId, UpdateLoanAndCapitalLedgerRequest request, CancellationToken ct = default)
         {
-            var declaration = await LoadOrThrowAsync(request.DeclarationId, ct);
+            var declaration = await LoadOrThrowAsync(declarationId, ct);
             var ledger = declaration.LoanAndCapitalLedger!;
 
             MapLoanEntry(ledger.LoansGranted, request.LoansGranted);
@@ -211,7 +211,7 @@ namespace Declaration.Application.Services.Declaration
         }
 
         public async Task<DeclarationDetailResponse> UpdateOldSystemTaxCreditAsync(
-        UpdateOldSystemTaxCreditRequest request, CancellationToken ct = default)
+        int declarationId, UpdateOldSystemTaxCreditRequest request, CancellationToken ct = default)
         {
             // prevent division by zero in CreditableAmount
             if (request.NetProfitInOldSystem <= request.SharesTransferredInLieuOfDividend)
@@ -220,7 +220,7 @@ namespace Declaration.Application.Services.Declaration
                     "NetProfitInOldSystem must exceed SharesTransferredInLieuOfDividend.");
             }
                 
-            var declaration = await LoadOrThrowAsync(request.DeclarationId, ct);
+            var declaration = await LoadOrThrowAsync(declarationId, ct);
 
             declaration.OldSystemTaxCredit ??= new OldSystemTaxCredit
             { TaxDeclarationId = declaration.Id };
@@ -235,9 +235,9 @@ namespace Declaration.Application.Services.Declaration
 
         // prevent duplicate period correction
         public async Task<DeclarationDetailResponse> AddOldSystemTaxCreditCorrectionAsync(
-            AddOldSystemTaxCreditCorrectionRequest request, CancellationToken ct = default)
+            int declarationId, AddOldSystemTaxCreditCorrectionRequest request, CancellationToken ct = default)
         {
-            var declaration = await LoadOrThrowAsync(request.DeclarationId, ct);
+            var declaration = await LoadOrThrowAsync(declarationId, ct);
 
             bool duplicatePeriod = declaration.OldSystemTaxCreditCorrections.Any(c =>
                 c.CorrectedPeriodMonth == request.CorrectedPeriodMonth &&
@@ -277,9 +277,9 @@ namespace Declaration.Application.Services.Declaration
         }
 
         public async Task<DeclarationDetailResponse> UpdateGamblingTaxComputationAsync(
-            UpdateGamblingTaxComputationRequest request, CancellationToken ct = default)
+            int declarationId, UpdateGamblingTaxComputationRequest request, CancellationToken ct = default)
         {
-            var declaration = await LoadOrThrowAsync(request.DeclarationId, ct);
+            var declaration = await LoadOrThrowAsync(declarationId, ct);
 
             declaration.GamblingTaxComputation ??= new GamblingTaxComputation
             { TaxDeclarationId = declaration.Id };
@@ -317,9 +317,9 @@ namespace Declaration.Application.Services.Declaration
         }
 
         public async Task<DeclarationDetailResponse> UpdateManualTaxInputsAsync(
-            UpdateTaxComputationManualInputsRequest request, CancellationToken ct = default)
+            int declarationId, UpdateTaxComputationManualInputsRequest request, CancellationToken ct = default)
         {
-            var declaration = await LoadOrThrowAsync(request.DeclarationId, ct);
+            var declaration = await LoadOrThrowAsync(declarationId, ct);
 
             declaration.TaxComputation ??= new TaxComputation
             { TaxDeclarationId = declaration.Id };
@@ -372,34 +372,42 @@ namespace Declaration.Application.Services.Declaration
         }
 
         public async Task<DeclarationDetailResponse> PrefillFromBankDataAsync(
-    int declarationId, CancellationToken ct = default)
+            int declarationId, CancellationToken ct = default)
         {
             var declaration = await LoadOrThrowAsync(declarationId, ct);
 
-            var profitTask = _bankingData.ExtractProfitDistributionAsync(declaration.CompanyId, declaration.Month, declaration.Year, ct);
-            var paymentsTask = _bankingData.ExtractPaymentsToExemptPartiesAsync(declaration.CompanyId, declaration.Month, declaration.Year, ct);
-            var ledgerTask = _bankingData.ExtractLoanAndCapitalLedgerAsync(declaration.CompanyId, declaration.Month, declaration.Year, ct);
+            var profitTask = _bankingData.ExtractProfitDistributionAsync(
+                declaration.CompanyId, declaration.Month, declaration.Year, ct);
+            var paymentsTask = _bankingData.ExtractPaymentsToExemptPartiesAsync(
+                declaration.CompanyId, declaration.Month, declaration.Year, ct);
+            var ledgerTask = _bankingData.ExtractLoanAndCapitalLedgerAsync(
+                declaration.CompanyId, declaration.Month, declaration.Year, ct);
 
             await Task.WhenAll(profitTask, paymentsTask, ledgerTask);
 
-            if (profitTask.Result is { } profit)
+            var profit = await profitTask;
+            var payments = await paymentsTask;
+            var ledger = await ledgerTask;
+
+            if (profit is not null)
             {
-                await UpdateProfitDistributionAsync(profit with { DeclarationId = declarationId }, ct);
+                await UpdateProfitDistributionAsync(declarationId, profit, ct);
             }
 
-            if (paymentsTask.Result is { } payments)
+            if (payments is not null)
             {
-                await UpdatePaymentsToExemptPartiesAsync(payments with { DeclarationId = declarationId }, ct);
+                await UpdatePaymentsToExemptPartiesAsync(declarationId, payments, ct);
             }
 
-            if (ledgerTask.Result is { } ledger)
+            if (ledger is not null)
             {
-                await UpdateLoanAndCapitalLedgerAsync(ledger with { DeclarationId = declarationId }, ct);
+                await UpdateLoanAndCapitalLedgerAsync(declarationId, ledger, ct);
             }
 
             return await GetByIdAsync(declarationId, ct)
                 ?? throw new NotFoundException($"Declaration {declarationId} not found.");
         }
+
 
         // Private helpers
 
@@ -576,7 +584,5 @@ namespace Declaration.Application.Services.Declaration
             t.RecoveredFromSecurityOrClaimSale, t.RecoveredFromLoanOrAdvanceReturn,
             t.RecoveredFromDepositGuaranteeRelease, t.RecoveredFromAuditCorrection,
             t.TotalTaxReduction, t.TaxDue, t.TaxRefund);
-
-        
     }
 }

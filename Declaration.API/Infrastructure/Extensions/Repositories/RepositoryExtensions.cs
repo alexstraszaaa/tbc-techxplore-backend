@@ -10,6 +10,8 @@ namespace Declaration.API.Infrastructure.Extensions.Repositories
             services.AddScoped<IUserCompanyMembershipRepository, UserCompanyMembershipRepository>();
             services.AddScoped<ITaxDeclarationRepository, TaxDeclarationRepository>();
             services.AddScoped<ICompanyRepository, CompanyRepository>();
+            services.AddScoped<ICompanyAccessRepository, CompanyAccessRepository>();
+
             return services;
         }
     }

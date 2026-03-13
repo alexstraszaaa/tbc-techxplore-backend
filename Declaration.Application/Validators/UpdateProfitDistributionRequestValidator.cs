@@ -8,7 +8,6 @@ namespace Declaration.Application.Validators
     {
         public UpdateProfitDistributionRequestValidator()
         {
-            RuleFor(x => x.DeclarationId).GreaterThan(0);
             RuleFor(x => x.DividendFromPreReformEarnings).GreaterThanOrEqualTo(0);
             RuleFor(x => x.DividendAfterSpecialStatusLoss).GreaterThanOrEqualTo(0);
             RuleFor(x => x.DividendFromInternationalCompanyStatus).GreaterThanOrEqualTo(0);

@@ -1,7 +1,6 @@
 ﻿namespace Declaration.Application.DTOs.Declarations
 {
     public record UpdateProfitDistributionRequest(
-    int DeclarationId,
     decimal DividendFromPreReformEarnings,
     decimal DividendAfterSpecialStatusLoss,
     decimal DividendFromInternationalCompanyStatus,

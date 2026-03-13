@@ -49,65 +49,65 @@ namespace Declaration.API.Controllers
         [HttpPut("{declarationId:int}/profit-distribution")]
         public async Task<IActionResult> UpdateProfitDistribution([FromRoute] int companyId, int declarationId, UpdateProfitDistributionRequest request, CancellationToken ct)
         {
-            var guard = await GuardAsync(companyId, declarationId, request.DeclarationId, ct);
+            var guard = await GuardAsync(companyId, declarationId, ct);
             if (guard is not null) return guard;
-            return Ok(await _service.UpdateProfitDistributionAsync(request, ct));
+            return Ok(await _service.UpdateProfitDistributionAsync(declarationId, request, ct));
         }
 
         [HttpPut("{declarationId:int}/non-business-expenses")]
         public async Task<IActionResult> UpdateNonBusinessExpenses([FromRoute] int companyId, int declarationId, UpdateNonBusinessExpensesRequest request, CancellationToken ct)
         {
-            var guard = await GuardAsync(companyId, declarationId, request.DeclarationId, ct);
+            var guard = await GuardAsync(companyId, declarationId, ct);
             if (guard is not null) return guard;
-            return Ok(await _service.UpdateNonBusinessExpensesAsync(request, ct));
+            return Ok(await _service.UpdateNonBusinessExpensesAsync(declarationId, request, ct));
         }
 
         [HttpPut("{declarationId:int}/payments-to-exempt-parties")]
         public async Task<IActionResult> UpdatePaymentsToExemptParties([FromRoute] int companyId, int declarationId, UpdatePaymentsToExemptPartiesRequest request, CancellationToken ct)
         {
-            var guard = await GuardAsync(companyId, declarationId, request.DeclarationId, ct);
+            var guard = await GuardAsync(companyId, declarationId, ct);
             if (guard is not null) return guard;
-            return Ok(await _service.UpdatePaymentsToExemptPartiesAsync(request, ct));
+            return Ok(await _service.UpdatePaymentsToExemptPartiesAsync(declarationId, request, ct));
         }
 
         [HttpPut("{declarationId:int}/free-supply-and-shortages")]
         public async Task<IActionResult> UpdateFreeSupplyAndShortages([FromRoute] int companyId, int declarationId, UpdateFreeSupplyAndShortagesRequest request, CancellationToken ct)
         {
-            var guard = await GuardAsync(companyId, declarationId, request.DeclarationId, ct);
+            var guard = await GuardAsync(companyId, declarationId, ct);
             if (guard is not null) return guard;
-            return Ok(await _service.UpdateFreeSupplyAndShortagesAsync(request, ct));
+            return Ok(await _service.UpdateFreeSupplyAndShortagesAsync(declarationId, request, ct));
         }
 
         [HttpPut("{declarationId:int}/excess-representation-expense")]
         public async Task<IActionResult> UpdateExcessRepresentationExpense([FromRoute] int companyId, int declarationId, UpdateExcessRepresentationExpenseRequest request, CancellationToken ct)
         {
-            var guard = await GuardAsync(companyId, declarationId, request.DeclarationId, ct);
+            var guard = await GuardAsync(companyId, declarationId, ct);
             if (guard is not null) return guard;
-            return Ok(await _service.UpdateExcessRepresentationExpenseAsync(request, ct));
+            return Ok(await _service.UpdateExcessRepresentationExpenseAsync(declarationId, request, ct));
         }
 
         [HttpPut("{declarationId:int}/loan-and-capital-ledger")]
         public async Task<IActionResult> UpdateLoanAndCapitalLedger([FromRoute] int companyId, int declarationId, UpdateLoanAndCapitalLedgerRequest request, CancellationToken ct)
         {
-            var guard = await GuardAsync(companyId, declarationId, request.DeclarationId, ct);
+            var guard = await GuardAsync(companyId, declarationId, ct);
             if (guard is not null) return guard;
-            return Ok(await _service.UpdateLoanAndCapitalLedgerAsync(request, ct));
+            return Ok(await _service.UpdateLoanAndCapitalLedgerAsync(declarationId, request, ct));
         }
 
         [HttpPut("{declarationId:int}/old-system-tax-credit")]
         public async Task<IActionResult> UpdateOldSystemTaxCredit([FromRoute] int companyId, int declarationId, UpdateOldSystemTaxCreditRequest request, CancellationToken ct)
         {
-            var guard = await GuardAsync(companyId, declarationId, request.DeclarationId, ct);
+            var guard = await GuardAsync(companyId, declarationId, ct);
             if (guard is not null) return guard;
-            return Ok(await _service.UpdateOldSystemTaxCreditAsync(request, ct));
+            return Ok(await _service.UpdateOldSystemTaxCreditAsync(declarationId, request, ct));
         }
 
         [HttpPost("{declarationId:int}/old-system-tax-credit-correction")]
         public async Task<IActionResult> AddOldSystemTaxCreditCorrection([FromRoute] int companyId, int declarationId, AddOldSystemTaxCreditCorrectionRequest request, CancellationToken ct)
         {
-            var guard = await GuardAsync(companyId, declarationId, request.DeclarationId, ct);
+            var guard = await GuardAsync(companyId, declarationId, ct);
             if (guard is not null) return guard;
-            return Ok(await _service.AddOldSystemTaxCreditCorrectionAsync(request, ct));
+            return Ok(await _service.AddOldSystemTaxCreditCorrectionAsync(declarationId, request, ct));
         }
 
         [HttpDelete("{declarationId:int}/old-system-tax-credit-correction/{correctionId:int}")]
@@ -120,14 +120,15 @@ namespace Declaration.API.Controllers
         [HttpPut("{declarationId:int}/gambling-tax-computation")]
         public async Task<IActionResult> UpdateGamblingTaxComputation([FromRoute] int companyId, int declarationId, UpdateGamblingTaxComputationRequest request, CancellationToken ct)
         {
-            var guard = await GuardAsync(companyId, declarationId, request.DeclarationId, ct);
+            var guard = await GuardAsync(companyId, declarationId, ct);
             if (guard is not null) return guard;
-            return Ok(await _service.UpdateGamblingTaxComputationAsync(request, ct));
+            return Ok(await _service.UpdateGamblingTaxComputationAsync(declarationId, request, ct));
         }
 
-        [HttpPost("{id}/prefill-from-bank")]
-        public async Task<IActionResult> PrefillFromBank(int id, CancellationToken ct)
-        { 
+        [HttpPost("{id:int}/prefill-from-bank")]
+        public async Task<IActionResult> PrefillFromBank([FromRoute] int companyId, int id, CancellationToken ct)
+        {
+            if (!await DeclarationBelongsToCompanyAsync(companyId, id, ct)) return NotFound();
             return Ok(await _service.PrefillFromBankDataAsync(id, ct));
         }
 
@@ -139,9 +140,9 @@ namespace Declaration.API.Controllers
         [HttpPut("{declarationId:int}/manual-tax-inputs")]
         public async Task<IActionResult> UpdateManualTaxInputs([FromRoute] int companyId, int declarationId, UpdateTaxComputationManualInputsRequest request, CancellationToken ct)
         {
-            var guard = await GuardAsync(companyId, declarationId, request.DeclarationId, ct);
+            var guard = await GuardAsync(companyId, declarationId, ct);
             if (guard is not null) return guard;
-            return Ok(await _service.UpdateManualTaxInputsAsync(request, ct));
+            return Ok(await _service.UpdateManualTaxInputsAsync(declarationId, request, ct));
         }
 
         [HttpPost("{id:int}/calculate")]
@@ -164,11 +165,8 @@ namespace Declaration.API.Controllers
             return declaration is not null && declaration.CompanyId == companyId;
         }
 
-        private async Task<IActionResult?> GuardAsync(int companyId, int declarationId, int bodyDeclarationId, CancellationToken ct)
+        private async Task<IActionResult?> GuardAsync(int companyId, int declarationId, CancellationToken ct)
         {
-            if (bodyDeclarationId != declarationId)
-                return BadRequest(new { message = "Route declarationId must match body declarationId." });
-
             if (!await DeclarationBelongsToCompanyAsync(companyId, declarationId, ct))
                 return NotFound();
 

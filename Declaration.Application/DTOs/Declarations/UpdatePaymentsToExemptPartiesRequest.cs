@@ -1,7 +1,6 @@
 ﻿namespace Declaration.Application.DTOs.Declarations
 {
     public record UpdatePaymentsToExemptPartiesRequest(
-    int DeclarationId,
     decimal DebtSecurityPurchaseFromExemptParty,
     decimal PenaltyPaidToExemptParty,
     decimal AdvancePaidToExemptParty,
