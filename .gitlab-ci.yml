@@ -1,0 +1,25 @@
+#stages:
+#  - build
+#  - deploy
+
+#docker_build_push:
+#  stage: build
+#  tags:
+#    - exec
+
+#  script:
+#    - docker login -u "$DOCKER_USER" -p "$DOCKER_PASSWORD"
+#    - docker build -t alexstraszaa/techxplore-team14-backend .
+#    - docker push alexstraszaa/techxplore-team14-backend:latest
+
+#docker_run:
+#  stage: docker_run
+#  tags:
+#    - exec
+#  script:
+#    - ssh -i /path/to/your/private_key -o StrictHostKeyChecking=no ubuntu@$REMOTE_HOST "
+#        docker login -u '$DOCKER_USER' -p '$DOCKER_PASSWORD' &&
+#        docker pull alexstraszaa/techxplore-team14-backend:latest &&
+#        docker stop techxplore-backend || true &&
+#        docker rm techxplore-backend || true &&
+#        docker run -d -p 80:80 --name techxplore-backend alexstraszaa/techxplore-team14-backend:latest
