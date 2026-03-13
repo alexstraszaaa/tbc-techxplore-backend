@@ -22,5 +22,5 @@ docker_run:
         docker pull alexstraszaa/techxplore-team14-backend:latest &&
         docker stop techxplore-backend || true &&
         docker rm techxplore-backend || true &&
-        docker run -d -p 8080:8080 --name techxplore-backend -e ASPNETCORE_HTTP_PORTS=8080  -e AllowedHosts="*" -e ASPNETCORE_ENVIRONMENT=Development   -e ConnectionStrings__DefaultConnection='Server=$RDS_DATABASE,1433;Database=database-1;User Id=admin;Password=$DATABASE_PASS;Encrypt=True;TrustServerCertificate=True;' alexstraszaa/techxplore-team14-backend:latest"
+        docker run -d -p 8080:8080 --name techxplore-backend -e ASPNETCORE_HTTP_PORTS=8080  -e AllowedHosts="*" -e ASPNETCORE_ENVIRONMENT=Development -e "Jwt__Issuer=Declaration.API" -e "Jwt__Audience=Declaration.Client" -e "Jwt__Key=AE7BA68B9F1A5293C8E19058E9ED22D6"  -e ConnectionStrings__DefaultConnection='Server=$RDS_DATABASE,1433;Database=database-1;User Id=admin;Password=$DATABASE_PASS;Encrypt=True;TrustServerCertificate=True;' alexstraszaa/techxplore-team14-backend:latest"
 
