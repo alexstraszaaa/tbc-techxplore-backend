@@ -1,4 +1,5 @@
-﻿using Declaration.Application.Interfaces.Services.Logging;
+﻿using Declaration.Application.DTOs.Errors;
+using Declaration.Application.Interfaces.Services.Logging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,16 +20,18 @@ namespace Declaration.API.Controllers
             _query = query;
         }
 
-        [HttpGet("by-trace/{traceId}")]
-        public async Task<IActionResult> GetByTrace(string traceId, CancellationToken ct)
+        [HttpGet]
+        public async Task<IActionResult> GetAll([FromQuery] ErrorLogFilter filter, CancellationToken ct)
         {
-            // hard block outside dev
-            if (!_env.IsDevelopment())
-            {
-                return NotFound();
-            }
+            if (!_env.IsDevelopment()) return NotFound();
+            return Ok(await _query.SearchAsync(filter, ct));
+        }
 
-            var item = await _query.GetByTraceIdAsync(traceId, ct);
+        [HttpGet("{id:long}")]
+        public async Task<IActionResult> GetById(long id, CancellationToken ct)
+        {
+            if (!_env.IsDevelopment()) return NotFound();
+            var item = await _query.GetByIdAsync(id, ct);
             return item is null ? NotFound() : Ok(item);
         }
     }
