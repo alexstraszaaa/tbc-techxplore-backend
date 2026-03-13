@@ -18,8 +18,4 @@
     <ProjectReference Include="..\Declaration.Domain\Declaration.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Interfaces\Integrations\" />
-  </ItemGroup>
-
 </Project>

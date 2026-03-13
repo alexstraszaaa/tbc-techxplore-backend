@@ -1,4 +1,6 @@
-﻿using Declaration.Application.Interfaces.Repositories;
+﻿using Declaration.Application.Interfaces.External;
+using Declaration.Application.Interfaces.Repositories;
+using Declaration.Infrastructure.Integrations.Mocks.RsGe;
 using Declaration.Infrastructure.Repositories;
 using Declaration.Infrastructure.Repositories.Errors;
 
@@ -13,6 +15,7 @@ namespace Declaration.API.Infrastructure.Extensions.Repositories
             services.AddScoped<ICompanyRepository, CompanyRepository>();
             services.AddScoped<ICompanyAccessRepository, CompanyAccessRepository>();
             services.AddScoped<IErrorLogRepository, ErrorLogRepository>();
+            services.AddScoped<IRsGeWaybillClient, MockRsGeWaybillClient>();
 
             return services;
         }

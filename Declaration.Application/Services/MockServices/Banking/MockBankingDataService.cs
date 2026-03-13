@@ -115,5 +115,41 @@ namespace Declaration.Application.Services.MockServices.Banking
                 return null;
             }
         }
+
+        public async Task<UpdateNonBusinessExpensesRequest?> ExtractNonBusinessExpensesAsync(
+            int companyId, int month, int year, CancellationToken ct = default)
+        {
+            try 
+            { 
+                return await _tbc.GetNonBusinessExpensesAsync(companyId, month, year, ct); 
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, $"NonBusinessExpenses prefill failed for company {companyId}");
+                return null;
+            }
+        }
+
+        public async Task<UpdateFreeSupplyAndShortagesRequest?> ExtractFreeSupplyAndShortagesAsync(
+            int companyId, int month, int year, CancellationToken ct = default)
+        {
+            var company = await _companyRepo.GetByIdAsync(companyId, ct);
+            if (company is null) return null;
+
+            try
+            {
+                var freeSupply = await _rs.GetFreeSupplyAmountAsync(
+                    company.TaxIdentificationNumber, month, year, ct);
+
+                return new UpdateFreeSupplyAndShortagesRequest(
+                    InventoryAndFixedAssetShortage: 0m,
+                    OtherFreeSupplyOrCashTransfer: freeSupply ?? 0m);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "FreeSupply prefill failed for company {CompanyId}", companyId);
+                return null;
+            }
+        }
     }
 }

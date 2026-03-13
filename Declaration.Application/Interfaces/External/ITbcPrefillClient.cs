@@ -16,5 +16,6 @@ namespace Declaration.Application.Interfaces.External
         Task<UpdateProfitDistributionRequest?> GetProfitDistributionAsync(int companyId, int month, int year, CancellationToken ct = default);
         Task<UpdatePaymentsToExemptPartiesRequest?> GetPaymentsToExemptPartiesAsync(int companyId, int month, int year, CancellationToken ct = default);
         Task<UpdateLoanAndCapitalLedgerRequest?> GetLoanAndCapitalLedgerAsync(int companyId, int month, int year, CancellationToken ct = default);
+        Task<UpdateNonBusinessExpensesRequest?> GetNonBusinessExpensesAsync(int companyId, int month, int year, CancellationToken ct = default);
     }
 }
