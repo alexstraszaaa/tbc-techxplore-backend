@@ -1,17 +1,19 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-
-# 1. Copy ALL .csproj files first for efficient caching
-COPY ["Declaration.API/Declaration.API.csproj", "Declaration.API/"]
-COPY ["Declaration.Persistence/Declaration.Persistence.csproj", "Declaration.Persistence/"]
-# Add any other project files here (e.g., Domain, Application)
-
-# 2. Restore dependencies for the main project
-RUN dotnet restore "Declaration.API/Declaration.API.csproj"
-
-# 3. Copy the entire source code tree
 COPY . .
+RUN dotnet restore "Declaration.API/Declaration.API.csproj"
+RUN dotnet publish "Declaration.API/Declaration.API.csproj" -c Release -o /app/publish
 
-# 4. Build the API project
-WORKDIR "/src/Declaration.API"
-RUN dotnet build "Declaration.API.csproj" -c Release -o /app/build
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine AS runtime
+WORKDIR /app
+
+RUN apk add --no-cache icu-libs
+
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
+ENV LC_ALL=en_US.UTF-8
+ENV LANG=en_US.UTF-8
+
+COPY --from=build /app/publish .
+
+ENTRYPOINT ["dotnet", "Declaration.API.dll"]
