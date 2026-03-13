@@ -23,6 +23,7 @@ namespace Declaration.Persistence.Seeds
             await EnsureRoleAsync(roleManager, "Owner");
             await EnsureRoleAsync(roleManager, "Accountant");
             await EnsureRoleAsync(roleManager, "Viewer");
+            await EnsureRoleAsync(roleManager, "Developer");
 
             var owner = await EnsureUserAsync(
                 userManager,
@@ -31,6 +32,7 @@ namespace Declaration.Persistence.Seeds
                 fullName: "Seed Owner");
 
             await EnsureInRoleAsync(userManager, owner, "Owner");
+            await EnsureInRoleAsync(userManager, owner, "Developer");
 
             var company = await EnsureCompanyAsync(db);
 

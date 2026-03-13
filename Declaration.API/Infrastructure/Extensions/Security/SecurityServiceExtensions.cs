@@ -60,6 +60,10 @@ namespace Declaration.API.Infrastructure.Extensions.Security
                 opt.AddPolicy("CompanyAccess", policy =>
                     policy.RequireAuthenticatedUser()
                           .AddRequirements(new CompanyAccessRequirement()));
+
+                opt.AddPolicy("InternalDebug", policy =>
+                    policy.RequireAuthenticatedUser()
+                        .RequireRole("Developer"));
             });
 
             services.AddSingleton<IAuthorizationMiddlewareResultHandler, JsonAuthorizationMiddlewareResultHandler>();

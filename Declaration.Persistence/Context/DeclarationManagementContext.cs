@@ -1,4 +1,5 @@
 using Declaration.Domain.Entity;
+using Declaration.Domain.Entity.Error;
 using Declaration.Domain.Entity.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -13,6 +14,8 @@ namespace Declaration.Persistence.Context
 
         public DbSet<UserCompanyMembership> UserCompanyMemberships => Set<UserCompanyMembership>();
         public DbSet<CompanyIntegration> CompanyIntegrations => Set<CompanyIntegration>();
+
+        public DbSet<ApiErrorLog> ApiErrorLogs => Set<ApiErrorLog>();
 
         public DeclarationManagementContext(DbContextOptions options) : base(options)
         {
