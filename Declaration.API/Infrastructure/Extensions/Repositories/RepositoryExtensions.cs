@@ -1,5 +1,6 @@
 ﻿using Declaration.Application.Interfaces.Repositories;
 using Declaration.Infrastructure.Repositories;
+using Declaration.Infrastructure.Repositories.Errors;
 
 namespace Declaration.API.Infrastructure.Extensions.Repositories
 {
@@ -11,6 +12,7 @@ namespace Declaration.API.Infrastructure.Extensions.Repositories
             services.AddScoped<ITaxDeclarationRepository, TaxDeclarationRepository>();
             services.AddScoped<ICompanyRepository, CompanyRepository>();
             services.AddScoped<ICompanyAccessRepository, CompanyAccessRepository>();
+            services.AddScoped<IErrorLogRepository, ErrorLogRepository>();
 
             return services;
         }
