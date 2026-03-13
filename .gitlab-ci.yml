@@ -2,6 +2,7 @@ stages:
   - build
   - deploy_dev
   - deploy_prod
+  - security
 
 docker_build_push:
   stage: build
@@ -60,3 +61,25 @@ prod_1b:
     - if: $CI_COMMIT_BRANCH == "main"
   when:
      manual
+
+trivy_filesystem_scan:
+  stage: security
+  image: 
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  variables:
+    TRIVY_CACHE_DIR: ".trivycache/"
+  cache:
+    paths:
+      - .trivycache/
+  script:
+    - trivy image --download-db-only
+    
+    - trivy fs --severity HIGH,CRITICAL .
+    
+    - trivy fs --format template --template "@/contrib/html.tpl" --output report.html .
+  artifacts:
+    when: always
+    paths:
+      - report.html
+    expire_in: 1 week
