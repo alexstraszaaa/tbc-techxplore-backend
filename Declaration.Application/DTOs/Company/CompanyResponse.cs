@@ -2,6 +2,7 @@
 
 namespace Declaration.Application.DTOs.Company
 {
+    /// <summary>Company response payload.</summary>
     public record CompanyResponse(
         int Id,
         string Name,

@@ -1,5 +1,6 @@
 ﻿namespace Declaration.Application.DTOs.Declarations
 {
+    /// <summary>Update profit distribution section.</summary>
     public record UpdateProfitDistributionRequest(
     decimal DividendFromPreReformEarnings,
     decimal DividendAfterSpecialStatusLoss,

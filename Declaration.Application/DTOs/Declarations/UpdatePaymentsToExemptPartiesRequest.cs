@@ -1,5 +1,6 @@
 ﻿namespace Declaration.Application.DTOs.Declarations
 {
+    /// <summary>Update payments to exempt parties section.</summary>
     public record UpdatePaymentsToExemptPartiesRequest(
     decimal DebtSecurityPurchaseFromExemptParty,
     decimal PenaltyPaidToExemptParty,

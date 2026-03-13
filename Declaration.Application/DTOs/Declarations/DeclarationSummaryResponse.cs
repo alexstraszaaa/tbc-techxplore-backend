@@ -3,6 +3,7 @@
 namespace Declaration.Application.DTOs.Declarations
 {
     // lightweight for lists
+    /// <summary>Lightweight declaration item used in list views.</summary>
     public record DeclarationSummaryResponse(
     int Id,
     int CompanyId,

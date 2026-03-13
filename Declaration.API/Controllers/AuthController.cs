@@ -1,4 +1,6 @@
 using Declaration.Application.DTOs;
+using Declaration.Application.DTOs.Errors;
+using Declaration.Application.DTOs.Login;
 using Declaration.Application.Exceptions;
 using Declaration.Application.Interfaces;
 using Declaration.Domain.Entity.Security;
@@ -11,9 +13,27 @@ namespace Declaration.API.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [AllowAnonymous]
+    [Produces("application/json")]
     public class AuthController : ControllerBase
     {
+        /// <summary>Authenticate user and return JWT access token.</summary>
+        /// <remarks>
+        /// Sample request:
+        /// {
+        ///   "email": "dev@company.com",
+        ///   "password": "P@ssw0rd!"
+        /// }
+        ///
+        /// Sample response:
+        /// {
+        ///   "accessToken": "eyJhbGciOiJIUzI1NiIs..."
+        /// }
+        /// </remarks>
         [HttpPost("login")]
+        [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ApiErrorResponse), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Login(
         [FromBody] LoginRequest request,
         UserManager<AppUser> userManager,

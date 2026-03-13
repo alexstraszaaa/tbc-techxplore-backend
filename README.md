@@ -1,6 +1,31 @@
 # team14-backend
 
+## Swagger/OpenAPI for Frontend
 
+Use this flow to generate and share a contract with frontend developers.
+
+1. Start the API:
+
+```powershell
+cd .\Declaration.API
+dotnet run
+```
+
+2. Open interactive docs:
+
+- `http://localhost:5231/docs`
+
+3. Share raw OpenAPI JSON:
+
+- `http://localhost:5231/docs/v1/openapi.json`
+
+4. Export to a file:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\export-openapi.ps1 -BaseUrl http://localhost:5231 -DocumentName v1 -OutputPath .\openapi.json
+```
+
+If you need Swagger in non-development environments, set `Swagger__Enabled=true`.
 
 ## Getting started
 
