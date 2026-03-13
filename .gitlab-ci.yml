@@ -13,7 +13,7 @@ docker_build_push:
     - docker push alexstraszaa/techxplore-team14-backend:latest
 
 docker_run:
-  stage: docker_run
+  stage: deploy
   tags:
     - exec
   script:
