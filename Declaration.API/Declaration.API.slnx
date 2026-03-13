@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="../Declaration.Application/Declaration.Application.csproj" />
+    <Project Path="../Declaration.Domain/Declaration.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="../Declaration.Infrastructure/Declaration.Infrastructure.csproj" />
+    <Project Path="../Declaration.Persistence/Declaration.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="Declaration.API.csproj" />
+  </Folder>
+</Solution>
