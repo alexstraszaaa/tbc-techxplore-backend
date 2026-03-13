@@ -29,7 +29,7 @@ docker_run:
     - if: $CI_COMMIT_BRANCH != "main"
  
 
-prod-1a:
+prod_1a:
   stage: deploy_prod
   tags:
     - exec
@@ -45,7 +45,7 @@ prod-1a:
   when:
   - manual
 
-prod-1b:
+prod_1b:
   stage: deploy_prod
   tags:
     - exec
