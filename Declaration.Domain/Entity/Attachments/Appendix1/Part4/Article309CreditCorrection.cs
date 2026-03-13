@@ -4,7 +4,7 @@
     public class Article309CreditCorrection
     {
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
+        public int TaxDeclarationId { get; set; }
 
         public List<Article309CorrectionPeriod> PriorPeriods { get; set; }
 

@@ -5,7 +5,8 @@
     {
         // Representation expenses exceeding the limit
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
+        public int TaxDeclarationId { get; set; }
+        public TaxDeclaration TaxDeclaration { get; set; }
 
         // Actual representational expense
         public decimal ActualRepresentationExpense { get; set; }

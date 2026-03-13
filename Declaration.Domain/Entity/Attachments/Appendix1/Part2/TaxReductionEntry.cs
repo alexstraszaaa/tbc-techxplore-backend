@@ -4,7 +4,7 @@
     public class TaxReductionEntry
     {
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
+        public int TaxDeclarationId { get; set; }
 
         // Period in which tax was paid
         public int TaxedPeriodMonth { get; set; }

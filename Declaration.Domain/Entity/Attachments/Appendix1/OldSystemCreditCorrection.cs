@@ -10,7 +10,7 @@ namespace Declaration.Domain.Entity.Attachments.Appendix1
     public class OldSystemCreditCorrection
     {
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
+        public int TaxDeclarationId { get; set; }
 
         // Part 1 - Table of previous periods
         public List<OldSystemCreditCorrectionPeriod> PriorPeriods { get; set; }

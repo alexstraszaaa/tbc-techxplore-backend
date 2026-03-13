@@ -1,0 +1,32 @@
+using Declaration.Application.Interfaces.Access;
+using Declaration.Application.Interfaces.Banking;
+using Declaration.Application.Interfaces.Services.Company;
+using Declaration.Application.Interfaces.Services.Declaration;
+using Declaration.Application.Interfaces.Services.Tax;
+using Declaration.Application.Services.Access;
+using Declaration.Application.Services.Companies;
+using Declaration.Application.Services.Declaration;
+using Declaration.Application.Services.MockServices.Banking;
+using Declaration.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
+
+namespace Declaration.API.Infrastructure.Extensions.Service
+{
+    public static class ApplicationServiceExtensions
+    {
+        public static IServiceCollection AddApplicationServices(this IServiceCollection services)
+        {
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped<ICompanyAccessService, CompanyAccessService>();
+
+            services.AddScoped<IAuthorizationHandler, CompanyAccessHandler>();
+
+            services.AddScoped<IDeclarationCalculationService, DeclarationCalculationService>();
+            services.AddScoped<ITaxDeclarationService, TaxDeclarationService>();
+            services.AddScoped<ICompanyService, CompanyService>();
+            services.AddScoped<IBankingDataService, MockBankingDataService>();
+
+            return services;
+        }
+    }
+}

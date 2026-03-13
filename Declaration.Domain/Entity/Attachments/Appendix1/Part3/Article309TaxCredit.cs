@@ -4,7 +4,7 @@
     public class Article309TaxCredit
     {
         public int Id { get; set; }
-        public int DeclarationId { get; set; }
+        public int TaxDeclarationId { get; set; }
 
         // Col.1 = 16.1.2
         public decimal TaxableDividendAmount { get; set; }
