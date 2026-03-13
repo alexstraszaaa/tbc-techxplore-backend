@@ -23,6 +23,17 @@ namespace Declaration.API.Controllers
             _service = service;
         }
 
+        /// <summary>Get all companies.</summary>
+        [Authorize(Policy = "CompanyAccess")]
+        [HttpGet()]
+        [ProducesResponseType(typeof(IEnumerable<CompanyResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<IEnumerable<CompanyResponse>>> GetAll([FromRoute] int companyId, CancellationToken ct)
+        {
+            var result = await _service.GetAll(ct);
+            return Ok(result);
+        }
+
         /// <summary>Get a single company by id.</summary>
         [Authorize(Policy = "CompanyAccess")]
         [HttpGet("{companyId:int}")]

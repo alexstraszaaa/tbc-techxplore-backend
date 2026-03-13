@@ -1,7 +1,6 @@
 ﻿using Declaration.Application.DTOs.Declarations;
 using Declaration.Application.DTOs.Declarations.Audit;
 using Declaration.Application.DTOs.Declarations.ManualInputs;
-using Declaration.Application.DTOs.Declarations.SectionDTOs;
 using Declaration.Application.Exceptions;
 using Declaration.Application.Interfaces.Banking;
 using Declaration.Application.Interfaces.Repositories;
@@ -12,8 +11,8 @@ using Declaration.Domain.Entity.Attachments.Appendix1;
 using Declaration.Domain.Entity.Attachments.Appendix1.Part5;
 using Declaration.Domain.Entity.Attachments.Appendix3;
 using Declaration.Domain.Enums;
-using System.ComponentModel.Design;
-using static System.Net.Mime.MediaTypeNames;
+using Mapster;
+
 
 namespace Declaration.Application.Services.Declaration
 {
@@ -71,14 +70,14 @@ namespace Declaration.Application.Services.Declaration
             };
 
             await _declarationRepo.AddAsync(declaration, ct);
-            return MapToSummary(declaration);
+            return declaration.Adapt<DeclarationSummaryResponse>();
         }
 
     public async Task<DeclarationDetailResponse?> GetByIdAsync(
         int id, CancellationToken ct = default)
         {
             var declaration = await _declarationRepo.GetByIdWithAllSectionsAsync(id, ct);
-            return declaration is null ? null : MapToDetail(declaration);
+            return declaration is null ? null : declaration.Adapt<DeclarationDetailResponse>();
         }
 
         public async Task<IReadOnlyList<DeclarationSummaryResponse>> GetByCompanyAsync(
@@ -89,7 +88,7 @@ namespace Declaration.Application.Services.Declaration
                 throw new NotFoundException($"Company {companyId} not found.");
             }
             var declarations = await _declarationRepo.GetByCompanyAsync(companyId, page, pageSize, ct);
-            return declarations.Select(MapToSummary).ToList();
+            return declarations.Adapt<IReadOnlyList<DeclarationSummaryResponse>>();
         }
 
         public async Task DeleteAsync(int id, CancellationToken ct = default)
@@ -113,66 +112,40 @@ namespace Declaration.Application.Services.Declaration
             int declarationId, UpdateProfitDistributionRequest request, CancellationToken ct = default)
         {
             var declaration = await LoadOrThrowAsync(declarationId, ct);
-
-            var section = declaration.ProfitDistribution!;
-            section.DividendFromPreReformEarnings = request.DividendFromPreReformEarnings;
-            section.DividendAfterSpecialStatusLoss = request.DividendAfterSpecialStatusLoss;
-            section.DividendFromInternationalCompanyStatus = request.DividendFromInternationalCompanyStatus;
-            section.DividendFromInvestmentCompanyToNonResident = request.DividendFromInvestmentCompanyToNonResident;
-            section.PermanentEstablishmentProfitWithdrawal = request.PermanentEstablishmentProfitWithdrawal;
-            section.TransferPricing_RelatedParty_MarketPriceExceedsRevenue = request.TP_RelatedParty_MarketPriceExceedsRevenue;
-            section.TransferPricing_RelatedParty_ExpenseExceedsMarketPrice = request.TP_RelatedParty_ExpenseExceedsMarketPrice;
-            section.TransferPricing_ExemptParty_MarketPriceExceedsRevenue = request.TP_ExemptParty_MarketPriceExceedsRevenue;
-            section.TransferPricing_ExemptParty_ExpenseExceedsMarketPrice = request.TP_ExemptParty_ExpenseExceedsMarketPrice;
-            section.TransferPricing_ControlledTransactionCorrection = request.TP_ControlledTransactionCorrection;
+            request.Adapt(declaration.ProfitDistribution!);
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         public async Task<DeclarationDetailResponse> UpdateNonBusinessExpensesAsync(
             int declarationId, UpdateNonBusinessExpensesRequest request, CancellationToken ct = default)
         {
             var declaration = await LoadOrThrowAsync(declarationId, ct);
-
-            var section = declaration.NonBusinessExpenses!;
-            section.UndocumentedExpense = request.UndocumentedExpense;
-            section.ExpenseWithoutBusinessPurpose = request.ExpenseWithoutBusinessPurpose;
-            section.OtherNonBusinessExpense = request.OtherNonBusinessExpense;
+            request.Adapt(declaration.NonBusinessExpenses!);
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         public async Task<DeclarationDetailResponse> UpdatePaymentsToExemptPartiesAsync(
             int declarationId, UpdatePaymentsToExemptPartiesRequest request, CancellationToken ct = default)
         {
             var declaration = await LoadOrThrowAsync(declarationId, ct);
-
-            var section = declaration.PaymentsToExemptParties!;
-            section.DebtSecurityPurchaseFromExemptParty = request.DebtSecurityPurchaseFromExemptParty;
-            section.PenaltyPaidToExemptParty = request.PenaltyPaidToExemptParty;
-            section.AdvancePaidToExemptParty = request.AdvancePaidToExemptParty;
-            section.LoanOrClaimAcquisitionFromExemptParty = request.LoanOrClaimAcquisitionFromExemptParty;
-            section.ClaimTransferLossToExemptParty = request.ClaimTransferLossToExemptParty;
-            section.CapitalContributionOrSharePurchaseInNonResident = request.CapitalContributionOrSharePurchaseInNonResident;
-            section.LoanToIndividualOrNonResidentPartner = request.LoanToIndividualOrNonResidentPartner;
-            section.BankLoanToQualifyingPartner = request.BankLoanToQualifyingPartner;
+            request.Adapt(declaration.PaymentsToExemptParties!);
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         public async Task<DeclarationDetailResponse> UpdateFreeSupplyAndShortagesAsync(
-        int declarationId, UpdateFreeSupplyAndShortagesRequest request, CancellationToken ct = default)
+            int declarationId, UpdateFreeSupplyAndShortagesRequest request, CancellationToken ct = default)
         {
             var declaration = await LoadOrThrowAsync(declarationId, ct);
-
-            declaration.FreeSupplyAndShortages!.InventoryAndFixedAssetShortage = request.InventoryAndFixedAssetShortage;
-            declaration.FreeSupplyAndShortages!.OtherFreeSupplyOrCashTransfer = request.OtherFreeSupplyOrCashTransfer;
+            request.Adapt(declaration.FreeSupplyAndShortages!);
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         public async Task<DeclarationDetailResponse> UpdateExcessRepresentationExpenseAsync(
@@ -194,7 +167,7 @@ namespace Declaration.Application.Services.Declaration
             declaration.ExcessRepresentationExpense!.AnnualRevenue = request.AnnualRevenue;
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         public async Task<DeclarationDetailResponse> UpdateLoanAndCapitalLedgerAsync(
@@ -203,13 +176,13 @@ namespace Declaration.Application.Services.Declaration
             var declaration = await LoadOrThrowAsync(declarationId, ct);
             var ledger = declaration.LoanAndCapitalLedger!;
 
-            MapLoanEntry(ledger.LoansGranted, request.LoansGranted);
-            MapLoanEntry(ledger.LoansReceived, request.LoansReceived);
-            MapCapitalEntry(ledger.CompanyCapital, request.CompanyCapital);
-            MapCapitalEntry(ledger.CapitalInOtherCompany, request.CapitalInOtherCompany);
+            request.LoansGranted.Adapt(ledger.LoansGranted);
+            request.LoansReceived.Adapt(ledger.LoansReceived);
+            request.CompanyCapital.Adapt(ledger.CompanyCapital);
+            request.CapitalInOtherCompany.Adapt(ledger.CapitalInOtherCompany);
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         public async Task<DeclarationDetailResponse> UpdateOldSystemTaxCreditAsync(
@@ -232,7 +205,7 @@ namespace Declaration.Application.Services.Declaration
             declaration.OldSystemTaxCredit.SharesTransferredInLieuOfDividend = request.SharesTransferredInLieuOfDividend;
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         // prevent duplicate period correction
@@ -260,7 +233,7 @@ namespace Declaration.Application.Services.Declaration
             });
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         public async Task<DeclarationDetailResponse> RemoveOldSystemTaxCreditCorrectionAsync(
@@ -275,7 +248,7 @@ namespace Declaration.Application.Services.Declaration
             declaration.OldSystemTaxCreditCorrections.Remove(correction);
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         public async Task<DeclarationDetailResponse> UpdateGamblingTaxComputationAsync(
@@ -294,7 +267,7 @@ namespace Declaration.Application.Services.Declaration
             g.OnlineTotalizator_ForeignPlayerNet = request.OnlineTotalizator_ForeignPlayerNet;
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         public async Task<DeclarationDetailResponse> UpdateAuditBasedTaxReductionAsync(
@@ -315,7 +288,7 @@ namespace Declaration.Application.Services.Declaration
             declaration.AuditBasedTaxReduction.AuditedTaxableAmount = request.AuditedTaxableAmount;
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         public async Task<DeclarationDetailResponse> UpdateManualTaxInputsAsync(
@@ -335,7 +308,7 @@ namespace Declaration.Application.Services.Declaration
             t.RecoveredFromAuditCorrection = request.RecoveredFromAuditCorrection;
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         // Calculate
@@ -350,7 +323,7 @@ namespace Declaration.Application.Services.Declaration
             declaration.TaxComputation = _calculator.Calculate(declaration);
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         // Submit
@@ -370,7 +343,7 @@ namespace Declaration.Application.Services.Declaration
             declaration.Status = DeclarationStatus.Submitted;
 
             await _declarationRepo.UpdateAsync(declaration, ct);
-            return MapToDetail(declaration);
+            return declaration.Adapt<DeclarationDetailResponse>();
         }
 
         public async Task<DeclarationDetailResponse> PrefillFromBankDataAsync(
@@ -464,150 +437,5 @@ namespace Declaration.Application.Services.Declaration
             if (declaration.LoanAndCapitalLedger is null)
                 throw new InvalidOperationException("LoanAndCapitalLedger section is required.");
         }
-
-        private static void MapLoanEntry(LoanLedgerEntry entry, LoanLedgerEntryRequest r)
-        {
-            entry.OpeningBalance = r.OpeningBalance;
-            entry.Increase = r.Increase;
-            entry.IncreaseFromRevaluation = r.IncreaseFromRevaluation;
-            entry.Decrease = r.Decrease;
-            entry.DecreaseFromRevaluation = r.DecreaseFromRevaluation;
-        }
-
-        private static void MapCapitalEntry(CapitalLedgerEntry entry, CapitalLedgerEntryRequest r)
-        {
-            entry.OpeningBalance = r.OpeningBalance;
-            entry.Increase = r.Increase;
-            entry.Decrease = r.Decrease;
-        }
-
-        // Mapping
-
-        private static DeclarationSummaryResponse MapToSummary(TaxDeclaration d) => new(
-            Id: d.Id,
-            CompanyId: d.CompanyId,
-            CompanyName: d.Company?.Name ?? string.Empty,
-            Month: d.Month,
-            Year: d.Year,
-            Status: d.Status,
-            TaxDue: d.TaxComputation?.TaxDue,
-            TaxRefund: d.TaxComputation?.TaxRefund,
-            CreatedAt: d.CreatedAt
-        );
-
-        private static DeclarationDetailResponse MapToDetail(TaxDeclaration d) => new(
-            Id: d.Id,
-            CompanyId: d.CompanyId,
-            CompanyName: d.Company?.Name ?? string.Empty,
-            Month: d.Month,
-            Year: d.Year,
-            Status: d.Status,
-            CreatedAt: d.CreatedAt,
-
-            ProfitDistribution: MapProfitDistribution(d.ProfitDistribution!),
-            NonBusinessExpenses: new(
-                d.NonBusinessExpenses!.UndocumentedExpense,
-                d.NonBusinessExpenses.ExpenseWithoutBusinessPurpose,
-                d.NonBusinessExpenses.OtherNonBusinessExpense,
-                d.NonBusinessExpenses.Total),
-            PaymentsToExemptParties: MapPayments(d.PaymentsToExemptParties!),
-            FreeSupplyAndShortages: new(
-                d.FreeSupplyAndShortages!.InventoryAndFixedAssetShortage,
-                d.FreeSupplyAndShortages.OtherFreeSupplyOrCashTransfer,
-                d.FreeSupplyAndShortages.Total),
-            ExcessRepresentationExpense: new(
-                d.ExcessRepresentationExpense!.ActualRepresentationExpense,
-                d.ExcessRepresentationExpense.AnnualSalaryFund,
-                d.ExcessRepresentationExpense.AnnualRevenue,
-                d.ExcessRepresentationExpense.AllowedLimit,
-                d.ExcessRepresentationExpense.ExcessAmount),
-            LoanAndCapitalLedger: MapLedger(d.LoanAndCapitalLedger!),
-
-            OldSystemTaxCredit: d.OldSystemTaxCredit is { } osc
-                ? new(
-                    osc.TaxPaidInOldSystem,
-                    osc.NetProfitInOldSystem,
-                    osc.SharesTransferredInLieuOfDividend,
-                    osc.CreditableAmount)
-                : null,
-
-            OldSystemTaxCreditCorrections: d.OldSystemTaxCreditCorrections
-                .Select(c => new OldSystemTaxCreditCorrectionResponse(
-                    c.Id,
-                    c.CorrectedPeriodMonth,
-                    c.CorrectedPeriodYear,
-                    c.PreviouslyClaimed_Line25_1,
-                    c.PreviousPeriod_Line16_1_1))
-                .ToList(),
-
-            AuditBasedTaxReduction: d.AuditBasedTaxReduction is { } a
-                ? new(
-                    a.Id,
-                    a.TaxDeclarationId,
-                    a.TaxDemandNumber,
-                    a.TaxDemandDate,
-                    a.AuditedTaxableAmount,
-                    d.TaxComputation?.RecoveredFromAuditCorrection ?? 0)
-                : null,
-
-            GamblingTaxComputation: d.GamblingTaxComputation is { } g
-                ? new(g.OnlineCasino_ForeignPlayerStakesMinusWinnings,
-                      g.OnlineTotalizator_DomesticStakes,
-                      g.MachineSalon_StakesMinusWinnings,
-                      g.OnlineCasino_ForeignPlayerNet,
-                      g.OnlineTotalizator_ForeignPlayerNet,
-                      g.TaxableBase)
-                : null,
-
-            TaxComputation: d.TaxComputation is { } t ? MapTaxComputation(t) : null
-        );
-
-        private static ProfitDistributionResponse MapProfitDistribution(ProfitDistribution s) => new(
-            s.DividendFromPreReformEarnings,
-            s.DividendAfterSpecialStatusLoss,
-            s.DividendFromInternationalCompanyStatus,
-            s.DividendFromInvestmentCompanyToNonResident,
-            s.TotalDividend,
-            s.PermanentEstablishmentProfitWithdrawal,
-            s.TotalDistributed,
-            s.TransferPricing_RelatedParty_MarketPriceExceedsRevenue,
-            s.TransferPricing_RelatedParty_ExpenseExceedsMarketPrice,
-            s.TransferPricing_ExemptParty_MarketPriceExceedsRevenue,
-            s.TransferPricing_ExemptParty_ExpenseExceedsMarketPrice,
-            s.TransferPricing_ControlledTransactionCorrection,
-            s.TransferPricingTotal);
-
-        private static PaymentsToExemptPartiesResponse MapPayments(PaymentsToExemptParties s) => new(
-            s.DebtSecurityPurchaseFromExemptParty,
-            s.PenaltyPaidToExemptParty,
-            s.AdvancePaidToExemptParty,
-            s.LoanOrClaimAcquisitionFromExemptParty,
-            s.ClaimTransferLossToExemptParty,
-            s.CapitalContributionOrSharePurchaseInNonResident,
-            s.LoanToIndividualOrNonResidentPartner,
-            s.BankLoanToQualifyingPartner,
-            s.Total);
-
-        private static LoanAndCapitalLedgerResponse MapLedger(LoanAndCapitalLedger l) => new(
-            new(l.LoansGranted.OpeningBalance, l.LoansGranted.Increase,
-                l.LoansGranted.IncreaseFromRevaluation, l.LoansGranted.Decrease,
-                l.LoansGranted.DecreaseFromRevaluation, l.LoansGranted.ClosingBalance),
-            new(l.LoansReceived.OpeningBalance, l.LoansReceived.Increase,
-                l.LoansReceived.IncreaseFromRevaluation, l.LoansReceived.Decrease,
-                l.LoansReceived.DecreaseFromRevaluation, l.LoansReceived.ClosingBalance),
-            new(l.CompanyCapital.OpeningBalance, l.CompanyCapital.Increase,
-                l.CompanyCapital.Decrease, l.CompanyCapital.ClosingBalance),
-            new(l.CapitalInOtherCompany.OpeningBalance, l.CapitalInOtherCompany.Increase,
-                l.CapitalInOtherCompany.Decrease, l.CapitalInOtherCompany.ClosingBalance));
-
-        private static TaxComputationResponse MapTaxComputation(TaxComputation t) => new(
-            t.TotalTaxableBase, t.ExemptDistributions, t.NetTaxableAmount,
-            t.TaxRate, t.GrossTaxLiability,
-            t.CreditFromOldSystem, t.CreditFromForeignTax, t.CreditFromArticle309,
-            t.CreditFromOldSystem + t.CreditFromForeignTax + t.CreditFromArticle309,
-            t.TaxAfterCredits,
-            t.RecoveredFromSecurityOrClaimSale, t.RecoveredFromLoanOrAdvanceReturn,
-            t.RecoveredFromDepositGuaranteeRelease, t.RecoveredFromAuditCorrection,
-            t.TotalTaxReduction, t.TaxDue, t.TaxRefund);
     }
 }

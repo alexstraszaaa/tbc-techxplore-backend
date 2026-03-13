@@ -6,6 +6,7 @@ using Declaration.Application.Interfaces.Services.Tax;
 using Declaration.Domain.Entity;
 using Declaration.Domain.Entity.Security;
 using Declaration.Domain.Enums;
+using Mapster;
 
 namespace Declaration.Application.Services.Companies
 {
@@ -20,6 +21,12 @@ namespace Declaration.Application.Services.Companies
             _repo = repo;
             _taxpayerLookup = taxpayerLookup;
             _membershipRepo = membershipRepo;
+        }
+
+        public async Task<IEnumerable<CompanyResponse>> GetAll(CancellationToken ct = default)
+        {
+            var companies = await _repo.GetAllAsync(ct);
+            return companies.Adapt<IEnumerable<CompanyResponse>>();
         }
 
         public async Task<CompanyResponse> CreateFromTinAsync(string tin, Guid userId, CancellationToken ct = default)
@@ -49,37 +56,26 @@ namespace Declaration.Application.Services.Companies
                 Role = CompanyRole.Owner,
                 IsActive = true
             }, ct);
-            return MapToResponse(company);
+            return company.Adapt<CompanyResponse>();
         }
 
         public async Task<CompanyResponse?> GetByIdAsync(int id, CancellationToken ct = default)
         {
             var company = await _repo.GetByIdAsync(id, ct);
-            return company is null ? null : MapToResponse(company);
+            return company is null ? null : company.Adapt<CompanyResponse>();
         }
 
         public async Task<CompanyResponse?> GetByTaxIdentificationNumberAsync(
             string tin, CancellationToken ct = default)
         {
             var company = await _repo.GetByIdentificationCodeAsync(tin, ct);
-            return company is null ? null : MapToResponse(company);
+            return company is null ? null : company.Adapt<CompanyResponse>();
         }
 
         public async Task<IReadOnlyList<CompanyResponse>> GetAllAsync(CancellationToken ct = default)
         {
             var companies = await _repo.GetAllAsync(ct);
-            return companies.Select(MapToResponse).ToList();
+            return companies.Adapt<IReadOnlyList<CompanyResponse>>();
         }
-
-        // TODO: fix later, swithc to mapster
-        private static CompanyResponse MapToResponse(Company c) => new(
-        c.Id,
-        c.Name,
-        c.TaxIdentificationNumber,
-        c.Status,
-        c.TaxStatus,
-        c.Address,
-        c.ActivityType,
-        c.NaceCode);
     }
 }

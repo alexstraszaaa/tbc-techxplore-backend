@@ -10,4 +10,7 @@
   <Folder Name="/Presentation/">
     <Project Path="Declaration.API.csproj" />
   </Folder>
+  <Folder Name="/Test/">
+    <Project Path="../Declaration.Tests/Declaration.Tests.csproj" Id="5feecf21-b2d6-42f5-ba82-f8693e6cf8dc" />
+  </Folder>
 </Solution>
