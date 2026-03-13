@@ -1,19 +1,21 @@
 stages:
   - build
-  - deploy
+  - deploy_dev
+  - deploy_prod
 
 docker_build_push:
   stage: build
   tags:
     - exec
-
   script:
     - docker login -u "$DOCKER_USER" -p "$DOCKER_PASSWORD"
     - docker build -t alexstraszaa/techxplore-team14-backend .
     - docker push alexstraszaa/techxplore-team14-backend:latest
+  rules:
+    - if: $CI_COMMIT_BRANCH != "main" 
 
 docker_run:
-  stage: deploy
+  stage: deploy_dev
   tags:
     - exec
   script:
@@ -23,4 +25,38 @@ docker_run:
         docker stop techxplore-backend || true &&
         docker rm techxplore-backend || true &&
         docker run -d -p 8080:8080 --name techxplore-backend -e ASPNETCORE_HTTP_PORTS=8080  -e AllowedHosts="*" -e ASPNETCORE_ENVIRONMENT=Development -e "Jwt__Issuer=Declaration.API" -e "Jwt__Audience=Declaration.Client" -e "Jwt__Key=AE7BA68B9F1A5293C8E19058E9ED22D6"  -e ConnectionStrings__DefaultConnection='Server=$RDS_DATABASE,1433;Database=database-1;User Id=admin;Password=$DATABASE_PASS;Encrypt=True;TrustServerCertificate=True;' alexstraszaa/techxplore-team14-backend:latest"
+  rules:
+    - if: $CI_COMMIT_BRANCH != "main"
+ 
 
+prod-1a:
+  stage: deploy_prod
+  tags:
+    - exec
+  script:
+    - ssh -i /path/to/your/private_key -o StrictHostKeyChecking=no ubuntu@$BACK_1A_IP "
+        docker login -u '$DOCKER_USER' -p '$DOCKER_PASSWORD' &&
+        docker pull alexstraszaa/techxplore-team14-backend:latest &&
+        docker stop techxplore-backend || true &&
+        docker rm techxplore-backend || true &&
+        docker run -d -p 8080:8080 --name techxplore-backend -e ASPNETCORE_HTTP_PORTS=8080  -e AllowedHosts="*" -e ASPNETCORE_ENVIRONMENT=Development -e "Jwt__Issuer=Declaration.API" -e "Jwt__Audience=Declaration.Client" -e "Jwt__Key=AE7BA68B9F1A5293C8E19058E9ED22D6"  -e ConnectionStrings__DefaultConnection='Server=$RDS_DATABASE,1433;Database=database-1;User Id=admin;Password=$DATABASE_PASS;Encrypt=True;TrustServerCertificate=True;' alexstraszaa/techxplore-team14-backend:latest"
+  rules:
+    - if: $CI_COMMIT_BRANCH = "main"
+  when:
+  - manual
+
+prod-1b:
+  stage: deploy_prod
+  tags:
+    - exec
+  script:
+    - ssh -i /path/to/your/private_key -o StrictHostKeyChecking=no ubuntu@$BACK_1B_IP "
+        docker login -u '$DOCKER_USER' -p '$DOCKER_PASSWORD' &&
+        docker pull alexstraszaa/techxplore-team14-backend:latest &&
+        docker stop techxplore-backend || true &&
+        docker rm techxplore-backend || true &&
+        docker run -d -p 8080:8080 --name techxplore-backend -e ASPNETCORE_HTTP_PORTS=8080  -e AllowedHosts="*" -e ASPNETCORE_ENVIRONMENT=Development -e "Jwt__Issuer=Declaration.API" -e "Jwt__Audience=Declaration.Client" -e "Jwt__Key=AE7BA68B9F1A5293C8E19058E9ED22D6"  -e ConnectionStrings__DefaultConnection='Server=$RDS_DATABASE,1433;Database=database-1;User Id=admin;Password=$DATABASE_PASS;Encrypt=True;TrustServerCertificate=True;' alexstraszaa/techxplore-team14-backend:latest"
+  rules:
+    - if: $CI_COMMIT_BRANCH = "main"
+  when:
+    - manual
